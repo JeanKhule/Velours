@@ -869,3 +869,13 @@ body:has(.sober) #root::after { opacity: 0; }
   .notice-out { display: none; }
 }
 body:has(.panel[data-tab='Question du jour']) .top .pill { background: rgb(29 15 12 / 0.8); }
+
+/* Order of the day: no rope coil in the room, so nothing crosses the skin print. */
+body:has(.task) #root::before {
+  background:
+    radial-gradient(70% 45% at 22% -4%, rgb(255 214 170 / 0.26), transparent 70%),
+    radial-gradient(75% 55% at 100% 65%, rgb(170 30 20 / 0.42), transparent 72%),
+    radial-gradient(60% 40% at 0% 100%, rgb(190 110 50 / 0.16), transparent 70%),
+    linear-gradient(180deg, rgb(29 15 12 / 0.15), rgb(29 15 12 / 0.6) 50%, rgb(29 15 12 / 0.35)),
+    var(--ink);
+}
