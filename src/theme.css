@@ -870,12 +870,24 @@ body:has(.sober) #root::after { opacity: 0; }
 }
 body:has(.panel[data-tab='Question du jour']) .top .pill { background: rgb(29 15 12 / 0.8); }
 
-/* Order of the day: no rope coil in the room, so nothing crosses the skin print. */
-body:has(.task) #root::before {
+/* Tâche du jour: no rope coil in the room, so nothing crosses the skin prints. */
+body:has(.panel[data-tab='Tâche du jour']) #root::before {
   background:
     radial-gradient(70% 45% at 22% -4%, rgb(255 214 170 / 0.26), transparent 70%),
     radial-gradient(75% 55% at 100% 65%, rgb(170 30 20 / 0.42), transparent 72%),
     radial-gradient(60% 40% at 0% 100%, rgb(190 110 50 / 0.16), transparent 70%),
     linear-gradient(180deg, rgb(29 15 12 / 0.15), rgb(29 15 12 / 0.6) 50%, rgb(29 15 12 / 0.35)),
     var(--ink);
+}
+
+/* Tâche du jour: no decorative rope at all (title, order card). The mood sliders keep theirs: they are the control. */
+.panel[data-tab='Tâche du jour'] > .harness, .panel[data-tab='Tâche du jour'] .task::before { display: none; }
+.panel[data-tab='Tâche du jour'] > h1 { margin-bottom: 16px; }
+
+/* Tâche du jour, waiting or done: the legs stand above the tab bar, heels in the light. */
+body:has(.panel[data-tab='Tâche du jour']):not(:has(.slider, .task))::before {
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  height: min(64vh, 560px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%), linear-gradient(0deg, transparent, #000 4%);
+  mask-image: linear-gradient(90deg, transparent, #000 30%), linear-gradient(0deg, transparent, #000 4%);
 }
