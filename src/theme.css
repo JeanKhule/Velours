@@ -22,7 +22,7 @@
   --stitch: rgb(243 214 203 / 0.2);
   --leather: linear-gradient(170deg, rgb(40 13 24 / 0.82), rgb(18 6 11 / 0.9) 70%);
   /* Red lacquer: deep, with a highlight band, never a flat fill. */
-  --lacquer: linear-gradient(180deg, #ea2f55 0%, #c8133b 34%, #9c0b2b 72%, #78081f 100%);
+  --lacquer: linear-gradient(180deg, #d61a42 0%, #c0123a 34%, #9c0b2b 72%, #78081f 100%);
   --lacquer-shine: inset 0 1px 0 rgb(255 236 230 / 0.35), inset 0 -10px 16px rgb(50 0 10 / 0.35);
 
   /* Type: Bodoni italic for what seduces, Jost for what informs. */
@@ -88,6 +88,8 @@ body::after {
   mask-image: radial-gradient(130% 75% at 50% 45%, transparent 62%, #000 100%);
 }
 body[data-locked='true'] #root::after { opacity: 0.5; }
+/* On phones the room stays still: every glass blur would otherwise be recomputed each frame. */
+@media (hover: none) { #root::before { animation: none; } }
 @keyframes drift { to { transform: scale(1.07) translate3d(-1.5%, -1%, 0); } }
 /* Locked (welcome, PIN, a link opened in Safari): only warm shapes, nothing to see over a shoulder. */
 body[data-locked='true'] #root::before { filter: blur(26px) brightness(0.6) saturate(1.2); }
@@ -226,7 +228,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.2) 50%, transparent 65%);
   transform: translateX(-120%);
   animation: sheen 3.6s var(--ease) infinite;
   pointer-events: none;
@@ -244,7 +246,8 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   transition: border-color 0.25s var(--slow), background 0.25s var(--slow);
 }
 .ghost:active { background: rgb(243 214 203 / 0.08); }
-.ghost.small { padding: 7px 15px; line-height: 1.2; font-size: 0.85rem; font-weight: 500; }
+.ghost.small { min-height: 44px; padding: 7px 16px; line-height: 1.2; font-size: 0.85rem; font-weight: 500; }
+.top > .ghost { padding: 12px; }
 .ghost.wide { width: 100%; padding: 14px; line-height: 1.2; }
 .ghost.hot { border-color: var(--red); background: var(--red-soft); color: #fff; }
 .ghost.danger { border-color: rgb(212 22 60 / 0.5); }
@@ -311,10 +314,10 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .role:hover, .role:focus-visible { border-color: rgb(212 22 60 / 0.6); }
 .role:focus-visible { outline: 2px solid var(--skin); outline-offset: 3px; }
 /* Each role has its own heat. */
-.role-dom { background: radial-gradient(120% 120% at 0% 0%, rgb(212 22 60 / 0.42), transparent 60%), var(--glass); }
+.role-dom { background: radial-gradient(120% 120% at 0% 0%, rgb(212 22 60 / 0.42), transparent 60%), var(--leather); }
 .role-dom strong { color: #ffb9c4; }
-.role-switch { background: linear-gradient(110deg, rgb(212 22 60 / 0.26), transparent 50%, rgb(243 201 184 / 0.14)), var(--glass); }
-.role-sub { background: radial-gradient(120% 120% at 100% 0%, rgb(243 201 184 / 0.26), transparent 60%), var(--glass); }
+.role-switch { background: linear-gradient(110deg, rgb(212 22 60 / 0.26), transparent 50%, rgb(243 201 184 / 0.14)), var(--leather); }
+.role-sub { background: radial-gradient(120% 120% at 100% 0%, rgb(243 201 184 / 0.26), transparent 60%), var(--leather); }
 .role-sub strong { color: #fff2ec; }
 
 /* ---------- Home ---------- */
@@ -335,16 +338,17 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   color: #ffd9df;
 }
 /* A collar tag hangs from a brass ring. */
-.pill { white-space: nowrap; }
+.pill { white-space: nowrap; flex: none; }
 .pill::before,
 .token::before {
   content: '';
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin-right: 7px;
+  margin-right: 9px;
   vertical-align: 0;
   border-radius: 50%;
+  background: #1a0509;
   border: 2px solid var(--brass);
   border-bottom-color: var(--brass-deep);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
@@ -359,15 +363,17 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   padding: 4px 12px;
   font-weight: 600;
   font-size: 0.9rem;
-  transform-origin: 50% -6px;
-  animation: sway 3s var(--ease) infinite alternate;
+  min-height: 44px;
+  max-width: 40vw;
+  transform-origin: 17px 50%;
+  animation: sway 3.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
 }
 .token { font-family: var(--body); max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .token small { font-weight: 400; opacity: 0.8; }
 .tally { justify-content: space-around; text-align: center; }
 .tally p { color: var(--muted); }
 .tally strong { display: block; font: italic 500 2.6rem/1 var(--title); color: var(--skin); }
-@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
 
 /* Partner line: a slim glass bar under the header. */
 .sync {
@@ -447,7 +453,9 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .tabs .on { background: var(--lacquer); color: #fff; box-shadow: 0 8px 18px -8px rgb(212 22 60 / 0.7), var(--lacquer-shine); }
 
 /* ---------- Sheets ---------- */
+@keyframes fade { from { opacity: 0; } }
 .sheet-bg {
+  animation: fade 0.3s ease-out both;
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -463,7 +471,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   max-width: 520px;
   max-height: 92dvh;
   overflow-y: auto;
-  background: var(--glass-strong);
+  background: var(--leather), var(--glass-strong);
   border-radius: 32px 32px 0 0;
   border-bottom: 0;
   padding: 26px 20px calc(24px + env(safe-area-inset-bottom));
@@ -481,7 +489,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   flex: none;
   width: 18px;
   height: 18px;
-  margin: -14px 0 -4px;
+  margin: -26px 0 -4px;
   border-radius: 50%;
   border: 2.5px solid var(--brass);
   border-bottom-color: var(--brass-deep);
@@ -600,7 +608,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .bubble.me { align-self: flex-end; background: linear-gradient(160deg, #a10c2c, #5c0a1c); border-color: transparent; border-radius: 20px 20px 6px 20px; }
 
 /* Web links: the site's name only, underlined by a red seam. Opened outside the app. */
-.weblink { color: var(--skin); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.weblink { display: inline-block; padding: 10px 0; margin: -10px 0; color: var(--skin); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; overflow-wrap: anywhere; }
 .bubble.me .weblink { color: #fff; text-decoration-color: #ffd9df; }
 .optlink { display: block; margin-top: 4px; font-size: 0.95rem; }
 
@@ -625,7 +633,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   .table-wrap tr { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; column-gap: 18px; }
   .table-wrap tr:last-child { border-bottom: 0; }
   .table-wrap td { border: 0; padding: 4px 0; width: 100%; }
-  .table-wrap td[data-label]::before { content: attr(data-label); display: block; font: italic 500 0.95rem var(--title); color: var(--muted); }
+  .table-wrap td[data-label]::before { content: attr(data-label); display: block; font: italic 500 1.05rem var(--title); color: var(--muted); }
   .table-wrap td.date { font: italic 500 1.15rem var(--title); color: var(--skin); }
   .table-wrap td.note { width: auto; font-variant-numeric: tabular-nums; }
   .table-wrap td.note::before { display: inline; margin-right: 6px; }
@@ -634,19 +642,20 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 @media (min-width: 601px) { td.mood, td.tasks { min-width: 210px; } }
 
 /* A received task arrives under a veil of lace that slides away. */
-.task { overflow: hidden; padding-top: 40px; }
+.task { overflow: hidden; padding-top: 52px; }
 .task::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
+  inset: 12px 0 auto;
   height: 30px;
   pointer-events: none;
   background:
     radial-gradient(circle at 50% 15px, transparent 0 6.5px, #f6e2c8 7px, var(--brass) 8px, var(--brass-deep) 10px, transparent 10.6px),
     radial-gradient(circle at 50% 17px, transparent 0 9px, rgb(0 0 0 / 0.55) 10px 11px, transparent 12px),
+    linear-gradient(rgb(255 226 214 / 0.08), rgb(255 226 214 / 0.08)) 0 0 / 100% 1px no-repeat,
     repeating-linear-gradient(90deg, rgb(243 214 203 / 0.3) 0 5px, transparent 5px 10px) 0 3px / 100% 1px no-repeat,
     repeating-linear-gradient(90deg, rgb(243 214 203 / 0.3) 0 5px, transparent 5px 10px) 0 11px / 100% 1px no-repeat,
-    linear-gradient(180deg, #2e0b17, #150409) 0 0 / 100% 15px no-repeat;
+    linear-gradient(180deg, #3a0f1d, #1a050b) 0 0 / 100% 15px no-repeat;
 }
 .task::after {
   content: '';
@@ -657,7 +666,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   background:
     radial-gradient(circle at 50% 50%, transparent 3px, rgb(243 214 203 / 0.45) 3.5px 4.5px, transparent 5px) 0 0 / 14px 14px,
     linear-gradient(rgb(42 12 24 / 0.94), rgb(42 12 24 / 0.94));
-  animation: unveil 2.6s cubic-bezier(0.65, 0, 0.35, 1) 0.4s forwards;
+  animation: unveil 1.4s cubic-bezier(0.6, 0, 0.2, 1) 0.5s forwards;
 }
 @keyframes unveil { to { transform: translateY(-105%); opacity: 0; } }
 
@@ -712,12 +721,12 @@ details.card[open] summary { margin-bottom: 10px; }
 /* ---------- Motion: content is undressed slowly, never rushed ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes undress {
-  from { opacity: 0; transform: translateY(12px); filter: blur(12px); }
+  from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
   60% { opacity: 1; filter: blur(2px); }
   to { opacity: 1; transform: none; filter: none; }
 }
 .screen > *,
-.panel > * { animation: undress 1.1s var(--slow) both; }
+.panel > * { animation: undress 0.75s var(--slow) both; }
 .screen > :nth-child(2), .panel > :nth-child(2) { animation-delay: 60ms; }
 .screen > :nth-child(3), .panel > :nth-child(3) { animation-delay: 130ms; }
 .screen > :nth-child(4), .panel > :nth-child(4) { animation-delay: 200ms; }
