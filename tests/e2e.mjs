@@ -792,6 +792,27 @@ try {
     await C.close()
   })
 
+  await check('Style « Sensuel » : propre à ce téléphone, gardé au rechargement, jamais transmis', async () => {
+    const style = (p) => p.evaluate(() => document.documentElement.dataset.style ?? '')
+    assert.strictEqual(await style(A), '', 'strict by default')
+    await A.getByRole('button', { name: 'Réglages' }).click()
+    await btn(A, 'Sensuel').click()
+    assert.strictEqual(await style(A), 'sensuel')
+    assert.strictEqual(await A.evaluate(() => JSON.stringify(Object.keys(localStorage))), '["bm-style"]', 'only the style key, nothing else in clear')
+    await btn(A, 'Fermer').click()
+    await open(A, PIN_A, 'Dom')
+    assert.strictEqual(await style(A), 'sensuel', 'kept after reload')
+    const link = await send(A)
+    assert.ok(!/sensuel|style/i.test(link), 'not in the link')
+    await deliver(B, link)
+    assert.strictEqual(await style(B), '', 'the partner keeps their own look')
+    await A.getByRole('button', { name: 'Réglages' }).click()
+    await btn(A, 'Strict').click()
+    assert.strictEqual(await style(A), '')
+    assert.strictEqual(await A.evaluate(() => localStorage.length), 0)
+    await btn(A, 'Fermer').click()
+  })
+
   await check('Réglages : délier le couple (prévient l’autre)', async () => {
     await A.getByRole('button', { name: 'Réglages' }).click()
     await A.getByText("Mon QR d'appairage").click()
@@ -817,10 +838,12 @@ try {
     await B.getByPlaceholder('EFFACER').fill('effac')
     assert.ok(await btn(B, 'Tout effacer').isDisabled())
     await B.getByPlaceholder('EFFACER').fill('effacer')
+    await B.evaluate(() => localStorage.setItem('bm-style', 'sensuel'))
     await btn(B, 'Tout effacer').click()
     await B.getByText('Bienvenue').waitFor()
     const dbs = await B.evaluate(() => indexedDB.databases())
     assert.ok(!dbs.some((d) => d.name === 'bm'), 'database deleted')
+    assert.strictEqual(await B.evaluate(() => localStorage.length), 0, 'style wiped too')
   })
 
 

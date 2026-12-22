@@ -73,6 +73,7 @@ export async function unlock(pin: string): Promise<Session | null> {
 
 export const wipe = () =>
   new Promise<void>((ok) => {
+    localStorage.removeItem('bm-style')
     const req = indexedDB.deleteDatabase(DB)
     req.onsuccess = req.onerror = req.onblocked = () => ok()
   })

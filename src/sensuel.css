@@ -1,0 +1,87 @@
+/* Velours, « Sensuel » look (chosen per phone in Réglages, see look.ts).
+   Same darkroom, same prints, ropes, wax and motion. Only the letters and the cut change:
+   the condensed capitals become a soft, warm italic serif (Fraunces, SOFT axis), the labels a
+   round geometric sans in lower case (Jost), and one handwritten word (Pinyon Script) on what
+   arrives from the partner. Shape rule: one shoulder fuller than the other, like a hip or a
+   satin fold: the top-left and bottom-right corners are deep curves, the other two stay tight.
+   Nothing here applies without html[data-style='sensuel'], so the strict look is untouched. */
+
+[data-style='sensuel'] {
+  --display: 'Fraunces Variable', Georgia, serif;
+  --body: 'Jost', system-ui, sans-serif;
+  --script-hand: 'Pinyon Script', cursive;
+  --curve: 34px 12px 34px 12px;
+  --curve-s: 22px 9px 22px 9px;
+}
+
+/* ---------- Letters ---------- */
+[data-style='sensuel'] body { font-stretch: normal; }
+[data-style='sensuel'] :is(h1, h2, .role strong, .conclusion, details.card summary) {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 420;
+  font-stretch: normal;
+  font-variation-settings: 'SOFT' 100;
+  text-transform: none;
+  letter-spacing: -0.012em;
+}
+[data-style='sensuel'] h1 { font-size: clamp(2.7rem, 12vw, 3.5rem); line-height: 1; }
+[data-style='sensuel'] .panel > h1 { font-size: clamp(2.4rem, 10.5vw, 3rem); }
+[data-style='sensuel'] h2 { font-size: 2rem; line-height: 1.05; }
+[data-style='sensuel'] .role strong { font-size: 3rem; line-height: 0.95; font-weight: 460; }
+[data-style='sensuel'] .conclusion { font-size: 1.8rem; line-height: 1.1; }
+[data-style='sensuel'] details.card summary { font-size: 1.4rem; line-height: 1.2; }
+[data-style='sensuel'] .opts li::marker { font: italic 460 1.25em var(--display); font-variation-settings: 'SOFT' 100; }
+[data-style='sensuel'] .task .opts { font-family: var(--body); font-weight: 400; }
+[data-style='sensuel'] .script { font-family: var(--display); font-style: italic; font-weight: 340; font-variation-settings: 'SOFT' 100; }
+[data-style='sensuel'] .card.sober .script { font-family: var(--body); font-style: normal; font-weight: 500; }
+
+/* Labels and buttons: lower case, round, a breath of tracking. */
+[data-style='sensuel'] :is(.kicker, .field, .slider span, th),
+[data-style='sensuel'] .table-wrap td[data-label]::before {
+  font-family: var(--body);
+  font-weight: 500;
+  font-stretch: normal;
+  text-transform: none;
+  letter-spacing: 0.03em;
+  font-size: 0.9rem;
+}
+[data-style='sensuel'] :is(.btn, .ghost.small, .ghost.wide, .tabs button, .pill, .mark) {
+  font-family: var(--body);
+  font-weight: 500;
+  font-stretch: normal;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+[data-style='sensuel'] .btn { font-size: 1.12rem; }
+[data-style='sensuel'] .ghost.small { font-size: 0.92rem; }
+[data-style='sensuel'] .ghost.wide { font-size: 1rem; }
+[data-style='sensuel'] .tabs button { font-size: 0.86rem; line-height: 1.1; letter-spacing: 0; }
+[data-style='sensuel'] .pill { font: italic 460 1.05rem/1.2 var(--display); font-variation-settings: 'SOFT' 100; letter-spacing: 0.01em; }
+[data-style='sensuel'] .mark { font-size: 0.9rem; }
+[data-style='sensuel'] .q { font-weight: 400; }
+/* What arrives from the partner is signed by hand. */
+[data-style='sensuel'] .sheet.alert h2::before { font: 400 1.9rem/1 var(--script-hand); letter-spacing: 0; text-transform: none; margin-bottom: 2px; }
+
+/* ---------- Shapes: no crop marks, curves instead ---------- */
+[data-style='sensuel'] :is(.card, .sheet.alert, .notice, .notice-out, .sync, .role, .qr, .parchment) { border-radius: var(--curve); }
+[data-style='sensuel'] .card {
+  background:
+    linear-gradient(160deg, rgb(255 230 210 / 0.07), transparent 45%),
+    rgb(38 20 15 / 0.95);
+  border-color: rgb(236 230 220 / 0.1);
+}
+[data-style='sensuel'] .sheet { border-radius: 36px 36px 0 0; }
+[data-style='sensuel'] :is(.btn, .ghost.wide, .field input, .input, .pad) { border-radius: 28px 12px 28px 12px; }
+[data-style='sensuel'] :is(.ghost.small, .tabs button, .mark) { border-radius: var(--curve-s); }
+[data-style='sensuel'] .pill { border-radius: 14px 6px 14px 6px; }
+[data-style='sensuel'] .top > .ghost { border-radius: 50%; }
+[data-style='sensuel'] .bubble { border-radius: 22px 22px 22px 6px; }
+[data-style='sensuel'] .bubble.me { border-radius: 22px 22px 6px 22px; }
+/* The film strip becomes a satin band: no perforations, a curved top edge with a soft sheen. */
+[data-style='sensuel'] .tabs {
+  border-radius: 30px 30px 0 0;
+  background: linear-gradient(180deg, rgb(255 230 210 / 0.07), transparent 60%), #23201c;
+  box-shadow: 0 -24px 24px -4px var(--ink), inset 0 1px 0 rgb(255 230 210 / 0.1);
+}
+[data-style='sensuel'] .parchment { background-size: 0 0, 0 0, 0 0, 0 0, auto, auto; }

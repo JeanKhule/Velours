@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { getStyle, setStyle, type Style } from './look'
 import logoSvg from './logo.svg?raw'
 import { createProfile, hasProfile, save, unlock, wipe, type Session, type State } from './vault'
 import { Incomplete, extractCode, openEnvelope, safetyCode, sealEnvelope, sharedKey } from './envelope'
@@ -682,11 +683,30 @@ function Settings(props: { state: State; onPair: () => void; onUnlink: () => voi
       ) : (
         <button className="btn" onClick={props.onPair}>Appairer</button>
       )}
+      <Look />
       <details className="manual">
         <summary>Zone sensible</summary>
         <Panic />
       </details>
     </Sheet>
+  )
+}
+
+// This phone's look. Kept on this phone only, never in the game state or in a link.
+function Look() {
+  const [look, set] = useState(getStyle())
+  const pick = (s: Style) => { setStyle(s); set(s) }
+  return (
+    <div className="look" role="group" aria-label="Style de l'app sur ce téléphone">
+      <span className="kicker">Style de l'app sur ce téléphone</span>
+      <div className="row">
+        {(['strict', 'sensuel'] as const).map((s) => (
+          <button key={s} className={look === s ? 'ghost small hot' : 'ghost small'} aria-pressed={look === s} onClick={() => pick(s)}>
+            {s === 'strict' ? 'Strict' : 'Sensuel'}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 
