@@ -598,12 +598,12 @@ export function History({ ctx }: { ctx: Ctx }) {
               <tbody>
                 {given.map((l) => (
                   <tr key={l.req.id}>
-                    <td>{new Date(l.req.day + 'T12:00').toLocaleDateString('fr-FR')}</td>
-                    <td className="mood">{l.mood ? <MoodLines m={l.mood} /> : '–'}</td>
-                    <td className="tasks">{l.task ? <TaskView l={l} cls="" /> : '–'}</td>
+                    <td className="date">{new Date(l.req.day + 'T12:00').toLocaleDateString('fr-FR')}</td>
+                    <td className="mood" data-label="Mood">{l.mood ? <MoodLines m={l.mood} /> : '–'}</td>
+                    <td className="tasks" data-label="Tâche">{l.task ? <TaskView l={l} cls="" /> : '–'}</td>
                     {l.done ? (
                       <>
-                        <td>{l.done.plu}</td><td>{l.done.pendant}</td><td>{l.done.apres}</td><td>{l.done.comment}</td>
+                        <td className="note" data-label="Plu">{l.done.plu}</td><td className="note" data-label="Pendant">{l.done.pendant}</td><td className="note" data-label="Après">{l.done.apres}</td><td className="comment" data-label="Commentaire">{l.done.comment}</td>
                       </>
                     ) : (
                       <td colSpan={4} className="status">{l.status === 'safeword' ? 'Safeword' : l.status === 'nonrealisee' ? 'Non réalisée' : 'En cours'}</td>

@@ -16,6 +16,14 @@
   --red: #d4163c;
   --red-deep: #8e0a26;
   --red-soft: rgb(212 22 60 / 0.16);
+  /* Couture hardware and finish: brass rings (the corset's own eyelets), saddle stitching, black leather. */
+  --brass: #e6c9a6;
+  --brass-deep: #a5825f;
+  --stitch: rgb(243 214 203 / 0.2);
+  --leather: linear-gradient(170deg, rgb(40 13 24 / 0.82), rgb(18 6 11 / 0.9) 70%);
+  /* Red lacquer: deep, with a highlight band, never a flat fill. */
+  --lacquer: linear-gradient(180deg, #ea2f55 0%, #c8133b 34%, #9c0b2b 72%, #78081f 100%);
+  --lacquer-shine: inset 0 1px 0 rgb(255 236 230 / 0.35), inset 0 -10px 16px rgb(50 0 10 / 0.35);
 
   /* Type: Bodoni italic for what seduces, Jost for what informs. */
   --title: 'Bodoni Moda', serif;
@@ -45,12 +53,15 @@ button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.45; }
 :focus-visible { outline: 2px solid var(--skin); outline-offset: 3px; }
+::selection { background: rgb(212 22 60 / 0.55); color: #fff; }
+input, textarea { caret-color: var(--red); }
 strong { font-weight: 600; }
 
 /* ---------- The room ----------
    Back layer: soft-focus curves of skin, a red silk ribbon, candle flames, drifting very slowly.
    Front layer: film grain, so the dark feels like skin and fabric, not a screen. */
 #root::before,
+#root::after,
 body::after {
   content: '';
   position: fixed;
@@ -67,6 +78,16 @@ body::after {
   animation: drift 32s ease-in-out infinite alternate;
   transition: filter 0.9s var(--slow);
 }
+/* Fishnet, only where stockings would end: at the edges of the screen, never behind the text. */
+#root::after {
+  z-index: -1;
+  background:
+    repeating-linear-gradient(52deg, rgb(243 214 203 / 0.075) 0 1px, transparent 1px 15px),
+    repeating-linear-gradient(-52deg, rgb(243 214 203 / 0.075) 0 1px, transparent 1px 15px);
+  -webkit-mask-image: radial-gradient(130% 75% at 50% 45%, transparent 62%, #000 100%);
+  mask-image: radial-gradient(130% 75% at 50% 45%, transparent 62%, #000 100%);
+}
+body[data-locked='true'] #root::after { opacity: 0.5; }
 @keyframes drift { to { transform: scale(1.07) translate3d(-1.5%, -1%, 0); } }
 /* Locked (welcome, PIN, a link opened in Safari): only warm shapes, nothing to see over a shoulder. */
 body[data-locked='true'] #root::before { filter: blur(26px) brightness(0.6) saturate(1.2); }
@@ -97,9 +118,9 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .error { color: #ff9aa9; margin: 0; }
 /* The greeting, handwritten above the title. */
 .script { font: 400 2rem/1.2 var(--script); color: var(--skin); margin: 0; text-shadow: 0 0 22px rgb(212 22 60 / 0.55); }
-.kicker { margin: 0 0 6px; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.q { font: 500 1.2rem/1.5 var(--body); color: #fff4f0; margin: 0 0 10px; }
-.q.small { display: block; font-size: 1rem; margin-top: 4px; }
+.kicker { margin: 0 0 6px; font: italic 500 1.05rem/1.3 var(--title); letter-spacing: 0.01em; color: var(--muted); }
+.q { font: italic 500 1.45rem/1.35 var(--title); color: #fff4f0; margin: 0 0 10px; text-wrap: pretty; }
+.q.small { display: block; font-size: 1.1rem; margin-top: 4px; }
 .card p { margin: 0 0 6px; }
 .card p:last-child { margin-bottom: 0; }
 .task .q, .question .q, .bubble, .card p { overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -139,14 +160,17 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .sheet,
 .parchment {
   position: relative;
-  background: var(--glass);
-  border: 1px solid var(--line);
+  background: var(--leather);
+  border: 1px solid rgb(0 0 0 / 0.55);
   border-radius: var(--surface);
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 226 214 / 0.07);
+  /* Saddle stitching, a few millimetres inside the edge. */
+  outline: 1px dashed var(--stitch);
+  outline-offset: -8px;
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 226 214 / 0.09), inset 0 0 0 1px rgb(243 214 203 / 0.05);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
   backdrop-filter: blur(18px) saturate(1.3);
 }
-.card { padding: 22px; }
+.card { padding: 24px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .card, .role, .sheet, .parchment { background: var(--glass-strong); }
 }
@@ -185,13 +209,17 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   border: 0;
   border-radius: 999px;
   padding: 16px 28px;
-  background: linear-gradient(180deg, #e01d45, var(--red) 45%, #b20f31);
+  background: var(--lacquer);
   color: #fff;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  box-shadow: 0 16px 32px -14px rgb(212 22 60 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  letter-spacing: 0.04em;
+  outline: 1px dashed rgb(255 214 204 / 0.38);
+  outline-offset: -5px;
+  box-shadow: 0 16px 30px -16px rgb(212 22 60 / 0.7), var(--lacquer-shine);
   transition: transform 0.2s var(--slow), box-shadow 0.2s var(--slow);
 }
+.btn:focus-visible { outline: 2px solid var(--skin); outline-offset: 3px; }
+.btn:disabled { outline-color: transparent; }
 .btn:active:not(:disabled) { transform: scale(0.97); box-shadow: 0 8px 18px -10px rgb(212 22 60 / 0.7); }
 /* Latex sheen sweeping across the primary button. */
 .btn::after {
@@ -205,7 +233,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 }
 .btn:disabled::after { animation: none; }
 @keyframes sheen { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
-.btn.panic { background: linear-gradient(180deg, #5c0a1c, #3a0612); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1); }
+.btn.panic { background: linear-gradient(180deg, #5c0a1c, #3a0612); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1); outline-color: rgb(255 214 204 / 0.18); }
 .ghost {
   background: rgb(13 6 9 / 0.35);
   border: 1px solid var(--line-strong);
@@ -281,6 +309,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .role span { font-size: 0.98rem; color: #ead8d2; line-height: 1.45; }
 .role:active { transform: scale(0.98); }
 .role:hover, .role:focus-visible { border-color: rgb(212 22 60 / 0.6); }
+.role:focus-visible { outline: 2px solid var(--skin); outline-offset: 3px; }
 /* Each role has its own heat. */
 .role-dom { background: radial-gradient(120% 120% at 0% 0%, rgb(212 22 60 / 0.42), transparent 60%), var(--glass); }
 .role-dom strong { color: #ffb9c4; }
@@ -305,9 +334,25 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   font: italic 500 0.95rem var(--title);
   color: #ffd9df;
 }
+/* A collar tag hangs from a brass ring. */
+.pill { white-space: nowrap; }
+.pill::before,
+.token::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  vertical-align: 0;
+  border-radius: 50%;
+  border: 2px solid var(--brass);
+  border-bottom-color: var(--brass-deep);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
 /* Punishment tokens: a small red tag that sways. */
 .token {
-  background: linear-gradient(180deg, #7a0b25, #4f0717);
+  background: var(--lacquer);
+  box-shadow: var(--lacquer-shine), 0 6px 14px -6px rgb(0 0 0 / 0.8);
   border: 1px solid rgb(212 22 60 / 0.55);
   color: #ffd9df;
   border-radius: 999px;
@@ -342,9 +387,12 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .sync span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notice {
   margin: 10px 12px 0;
-  background: linear-gradient(180deg, #7a0b25, #4f0717);
+  background: linear-gradient(180deg, #8e0c2b, #4f0717);
   color: #fff;
-  border: 1px solid rgb(212 22 60 / 0.5);
+  border: 1px solid rgb(0 0 0 / 0.5);
+  outline: 1px dashed rgb(255 214 204 / 0.3);
+  outline-offset: -5px;
+  box-shadow: var(--lacquer-shine);
   border-radius: 999px;
   padding: 11px 18px;
   animation: undress 0.7s var(--slow);
@@ -376,9 +424,11 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   max-width: 520px;
   margin: 0 auto;
   padding: 6px;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(0 0 0 / 0.6);
   border-radius: 999px;
-  background: rgb(24 9 16 / 0.7);
+  outline: 1px dashed var(--stitch);
+  outline-offset: -4px;
+  background: linear-gradient(180deg, rgb(36 12 21 / 0.86), rgb(16 5 10 / 0.92));
   -webkit-backdrop-filter: blur(22px) saturate(1.4);
   backdrop-filter: blur(22px) saturate(1.4);
   box-shadow: 0 20px 40px -14px rgb(0 0 0 / 0.9);
@@ -394,7 +444,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   color: var(--muted);
   transition: background 0.3s var(--slow), color 0.3s var(--slow);
 }
-.tabs .on { background: var(--red); color: #fff; box-shadow: 0 8px 18px -8px rgb(212 22 60 / 0.8); }
+.tabs .on { background: var(--lacquer); color: #fff; box-shadow: 0 8px 18px -8px rgb(212 22 60 / 0.7), var(--lacquer-shine); }
 
 /* ---------- Sheets ---------- */
 .sheet-bg {
@@ -424,6 +474,19 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 }
 /* Partner pop-up: the news in the title, one red way in. The safeword one stays plain: no red, no flourish. */
 .sheet.alert { border-top: 2px solid var(--red); }
+/* The pull of the drawer: a small brass ring. */
+.sheet::before {
+  content: '';
+  align-self: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: -14px 0 -4px;
+  border-radius: 50%;
+  border: 2.5px solid var(--brass);
+  border-bottom-color: var(--brass-deep);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.6), inset 0 1px 1px rgb(0 0 0 / 0.5);
+}
 .sheet.alert h2::before { content: "Nouvelle"; display: block; font: 1.5rem var(--script); color: var(--red); }
 .sheet.sober { border-top-color: var(--line-strong); }
 .sheet.sober h2::before { content: none; }
@@ -545,7 +608,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .opts { margin: 0; padding: 0 0 0 1.5em; display: flex; flex-direction: column; gap: 14px; }
 .opts li { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 4px; }
 .opts li::marker { color: var(--red); font: italic 600 1.1em var(--title); }
-.task .opts { font-size: 1.08rem; color: #fff4f0; }
+.task .opts { font: italic 500 1.3rem/1.4 var(--title); color: #fff4f0; }
 .opts li.dropped { opacity: 0.45; text-decoration: line-through; text-decoration-color: rgb(205 179 173 / 0.6); }
 .opts.choose li > button { display: block; margin-top: 10px; }
 .mark { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; border: 1px solid rgb(212 22 60 / 0.6); background: var(--red-soft); color: #ffd9df; font: italic 500 0.85rem var(--title); white-space: nowrap; }
@@ -554,10 +617,37 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .alert .hint { white-space: pre-line; }
 .small-note { font-size: 0.85rem; margin-top: 6px; }
 .received + .received { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
-td.mood, td.tasks { min-width: 210px; }
+/* On a phone the table becomes one leather slip per task: no sideways scrolling. */
+@media (max-width: 600px) {
+  .table-wrap { overflow: visible; margin: 8px 0 0; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; min-width: 0; }
+  .table-wrap thead { display: none; }
+  .table-wrap tr { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; column-gap: 18px; }
+  .table-wrap tr:last-child { border-bottom: 0; }
+  .table-wrap td { border: 0; padding: 4px 0; width: 100%; }
+  .table-wrap td[data-label]::before { content: attr(data-label); display: block; font: italic 500 0.95rem var(--title); color: var(--muted); }
+  .table-wrap td.date { font: italic 500 1.15rem var(--title); color: var(--skin); }
+  .table-wrap td.note { width: auto; font-variant-numeric: tabular-nums; }
+  .table-wrap td.note::before { display: inline; margin-right: 6px; }
+  .table-wrap td.status { padding-top: 8px; }
+}
+@media (min-width: 601px) { td.mood, td.tasks { min-width: 210px; } }
 
 /* A received task arrives under a veil of lace that slides away. */
-.task { overflow: hidden; }
+.task { overflow: hidden; padding-top: 40px; }
+.task::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 15px, transparent 0 6.5px, #f6e2c8 7px, var(--brass) 8px, var(--brass-deep) 10px, transparent 10.6px),
+    radial-gradient(circle at 50% 17px, transparent 0 9px, rgb(0 0 0 / 0.55) 10px 11px, transparent 12px),
+    repeating-linear-gradient(90deg, rgb(243 214 203 / 0.3) 0 5px, transparent 5px 10px) 0 3px / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgb(243 214 203 / 0.3) 0 5px, transparent 5px 10px) 0 11px / 100% 1px no-repeat,
+    linear-gradient(180deg, #2e0b17, #150409) 0 0 / 100% 15px no-repeat;
+}
 .task::after {
   content: '';
   position: absolute;
