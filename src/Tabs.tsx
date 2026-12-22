@@ -194,7 +194,7 @@ export function TaskTab({ ctx }: { ctx: Ctx }) {
       )}
       {!stopped && todays.length === 0 && !canRequestMood(state.events, state.me.id, role, partnerRole, today) && (
         <div className="card arch">
-          <p>Rien ne presse… {state.partner!.pseudo} choisira le moment de te demander dans quel état tu es.</p>
+          <p>Patience… {state.partner!.pseudo} viendra te demander dans quel état tu es. Quand ça lui chantera.</p>
         </div>
       )}
       {/* The safeword refuses a task: only once one has actually been received. */}
@@ -385,7 +385,7 @@ function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
       <>
         {moodCard}
         <div className="card">
-          <p className="kicker">Tâche à exécuter</p>
+          <p className="kicker">Ton ordre</p>
           <TaskComposer
             them={them}
             onSend={(opts) =>
@@ -397,7 +397,7 @@ function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
     ) : (
       <>
         {moodCard}
-        <div className="card arch"><p>Ton envie est entre ses mains. {them} prépare ce qui t'attend…</p></div>
+        <div className="card arch"><p>Ton envie est entre ses mains. {them} prépare ce que tu vas subir…</p></div>
       </>
     )
 

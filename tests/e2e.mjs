@@ -173,7 +173,7 @@ try {
 
   await check('Profil : création (pseudo + PIN, sans e-mail)', async () => {
     await create(B, 'Velours', PIN_B)
-    await B.getByText("Qui es‑tu aujourd'hui ?").waitFor()
+    await B.getByText("Qui tient la laisse ce soir ?").waitFor()
   })
 
   await check('Stockage : chiffré, aucun pseudo en clair dans IndexedDB', async () => {
@@ -398,7 +398,7 @@ try {
     assert.strictEqual(A.alert, 'Mood de Velours reçu', 'pop-up : mood reçu')
     assert.match(await A.locator('.sheet.alert').innerText(), /Envie 3\/4 · Je suis trempé·e \/ raide, j'en veux\s+Temps 2\/4 · Une petite pause salace/)
     await follow(A, 'Choisir une tâche', 'Tâche du jour')
-    assert.match(await panel(A), /Tâche à exécuter/)
+    assert.match(await panel(A), /Ton ordre/)
     assert.match(await panel(A), /Envie 3\/4 · Je suis trempé·e \/ raide, j'en veux[\s\S]*Temps 2\/4 · Une petite pause salace/)
     assert.match(await panel(B), /Envie 3\/4 · Je suis trempé·e[\s\S]*Temps 2\/4 · Une petite pause salace/)
   })
