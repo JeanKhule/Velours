@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 26">
+  <!-- Lipstick dragged across the page: a heavy stroke, then the smear it leaves behind. -->
+  <defs>
+    <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#e01a44"/><stop offset="0.7" stop-color="#c8133b"/><stop offset="1" stop-color="#c8133b" stop-opacity="0"/></linearGradient>
+    <filter id="s" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.08" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+  </defs>
+  <path d="M6 15C30 8 74 5.5 150 8.5C110 11 62 15.5 26 21C16 22.5 8 20.5 6 15Z" fill="url(#g)" opacity="0.35" filter="url(#s)" transform="translate(4 3)"/>
+  <path d="M4 14.5C22 8 52 5 112 6.2C80 9.4 46 13.6 14 19C8 20 3.5 18 4 14.5Z" fill="#d4163c" filter="url(#s)"/>
+  <path d="M10 11.5C30 8 56 6.6 92 6.8" fill="none" stroke="#ff8fa3" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

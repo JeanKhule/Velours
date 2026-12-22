@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44">
+  <!-- A roller buckle in worn brass: frame, roller, prong. -->
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#fbead2"/><stop offset="0.28" stop-color="#e6c9a6"/>
+      <stop offset="0.62" stop-color="#a5825f"/><stop offset="1" stop-color="#5e4329"/>
+    </linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6b4d30"/><stop offset="0.45" stop-color="#f3dcbc"/><stop offset="1" stop-color="#7d5c3b"/>
+    </linearGradient>
+  </defs>
+  <rect x="9" y="4.5" width="30" height="35" rx="7" fill="none" stroke="#1a0b05" stroke-opacity="0.6" stroke-width="6.5" transform="translate(1 1.5)"/>
+  <rect x="9" y="4.5" width="30" height="35" rx="7" fill="none" stroke="url(#m)" stroke-width="4.6"/>
+  <rect x="9" y="4.5" width="30" height="35" rx="7" fill="none" stroke="#fff4e4" stroke-opacity="0.45" stroke-width="0.8" transform="translate(-0.6 -0.6)"/>
+  <rect x="4.5" y="7.5" width="8" height="29" rx="4" fill="url(#r)" stroke="#3b2717" stroke-width="0.8"/>
+  <rect x="11" y="20.4" width="34" height="3.6" rx="1.8" fill="#1a0b05" fill-opacity="0.55" transform="translate(0.8 1.4)"/>
+  <rect x="11" y="20.4" width="34" height="3.6" rx="1.8" fill="url(#m)"/>
+</svg>

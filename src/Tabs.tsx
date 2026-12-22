@@ -178,7 +178,7 @@ export function TaskTab({ ctx }: { ctx: Ctx }) {
   return (
     <div className="stack wide-stack">
       {stopped && (
-        <div className="card arch">
+        <div className="card arch sober">
           <p className="script">Safeword</p>
           <p>Le jeu s'arrête pour aujourd'hui. Prenez le temps d'en parler : la question du jour et sa messagerie restent ouvertes.</p>
         </div>

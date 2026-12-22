@@ -738,7 +738,136 @@ details.card[open] summary { margin-bottom: 10px; }
 .roles > .role:nth-child(2) { animation-delay: 400ms; }
 .roles > .role:nth-child(3) { animation-delay: 500ms; }
 
+/* ==========================================================================
+   DA v6 « Après minuit » (proposition, branche da-v6-trash).
+   The same couture leather, used. Worn and creased, strapped down with a real
+   buckle, studded at the corners, under a harder light. Type shouts, lipstick
+   smears, the net is torn. Key moments snap: a task cinches tight, a choice
+   tugs, the punishment token drops. The safeword stays sober and calm.
+   ========================================================================== */
+:root {
+  --worn: url('./assets/cuir.svg') 0 0 / 320px 320px;
+  --stud: radial-gradient(circle at 42% 38%, #fff4e2 0 0.8px, var(--brass) 1.9px, var(--brass-deep) 3.1px, #2b1a0e 3.9px, transparent 4.5px);
+  --studs:
+    var(--stud) 9px 9px / 10px 10px no-repeat,
+    var(--stud) right 9px top 9px / 10px 10px no-repeat,
+    var(--stud) left 9px bottom 9px / 10px 10px no-repeat,
+    var(--stud) right 9px bottom 9px / 10px 10px no-repeat;
+  --snap: cubic-bezier(0.2, 1.5, 0.35, 1);
+}
+
+/* Harder light: a cold top spot, deeper falloff at the bottom. */
+#root::before {
+  background:
+    radial-gradient(75% 42% at 50% -6%, rgb(255 230 220 / 0.17), transparent 64%),
+    linear-gradient(180deg, rgb(13 6 9 / 0.45), transparent 26%, transparent 58%, rgb(8 3 5 / 0.82)),
+    url('./assets/abandon.svg') center / cover no-repeat,
+    var(--night);
+}
+/* The fishnet is heavier and torn: two ladders run where the net gave way. */
+#root::after {
+  background:
+    repeating-linear-gradient(52deg, rgb(243 214 203 / 0.13) 0 1.2px, transparent 1.2px 17px),
+    repeating-linear-gradient(-52deg, rgb(243 214 203 / 0.13) 0 1.2px, transparent 1.2px 17px);
+  -webkit-mask-image: radial-gradient(4% 20% at 9% 74%, #000 55%, transparent 100%), radial-gradient(3% 14% at 93% 30%, #000 55%, transparent 100%), radial-gradient(125% 72% at 50% 45%, transparent 58%, #000 96%);
+  -webkit-mask-composite: source-out, source-out;
+  mask-image: radial-gradient(4% 20% at 9% 74%, #000 55%, transparent 100%), radial-gradient(3% 14% at 93% 30%, #000 55%, transparent 100%), radial-gradient(125% 72% at 50% 45%, transparent 58%, #000 96%);
+  mask-composite: subtract, subtract;
+}
+
+/* Brutal type contrast: huge heavy Bodoni against tiny spaced capitals. */
+h1 { font-size: clamp(3rem, 13.5vw, 3.9rem); font-weight: 800; line-height: 0.94; letter-spacing: -0.035em; color: #fff0ea; }
+.kicker { font: 600 0.72rem/1.4 var(--body); text-transform: uppercase; letter-spacing: 0.26em; color: #e2c3bb; margin-bottom: 10px; }
+.q { font-size: 1.65rem; line-height: 1.25; }
+/* Lipstick dragged under the title, smeared. */
+.harness { width: 150px; height: 24px; margin: 2px 0 0 -4px; background-image: url('./assets/rouge.svg'); }
+
+/* Worn leather, studded at the four corners. The safeword card and pop-up keep v6's quiet leather. */
+.card:not(.sober),
+.sheet:not(.sober) {
+  background: var(--studs), var(--worn), var(--leather);
+  box-shadow: 0 34px 60px -28px rgb(0 0 0 / 0.95), inset 0 1px 0 rgb(255 226 214 / 0.12), inset 0 -2px 0 rgb(0 0 0 / 0.5);
+}
+.sheet:not(.sober) { background: var(--studs), var(--worn), var(--leather), var(--glass-strong); }
+.parchment { background: var(--worn), radial-gradient(90% 50% at 50% 0%, rgb(212 22 60 / 0.2), transparent 70%), var(--leather); }
+
+/* Roles, more marked. Dom: studded patent with red heat. Switch: cut on the bias, half leather half lacquer. Sub: collared. */
+/* Two rows of studs, kept clear of the rounded corners. */
+.role-dom::after {
+  content: '';
+  position: absolute;
+  inset: 7px 30px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, #fff4e2 0 0.8px, var(--brass) 2px, var(--brass-deep) 3.2px, #2b1a0e 4px, transparent 4.6px) 0 0 / 22px 10px space no-repeat,
+    radial-gradient(circle at 50% 50%, #fff4e2 0 0.8px, var(--brass) 2px, var(--brass-deep) 3.2px, #2b1a0e 4px, transparent 4.6px) 0 100% / 22px 10px space no-repeat;
+}
+.role-dom {
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgb(212 22 60 / 0.5), transparent 60%),
+    var(--worn), linear-gradient(170deg, #1d0910, #070204 70%);
+  padding-top: 30px;
+  padding-bottom: 30px;
+}
+.role-dom strong { color: #ff9fb0; }
+.role-switch {
+  background:
+    linear-gradient(118deg, transparent 0 57%, rgb(0 0 0 / 0.5) 57.1% 57.8%, transparent 58%),
+    linear-gradient(118deg, transparent 0 57.6%, #b3123a 57.7%, #7a0a22),
+    var(--worn), var(--leather);
+}
+.role-sub { padding-top: 46px; background: var(--worn), radial-gradient(120% 120% at 100% 0%, rgb(243 201 184 / 0.3), transparent 60%), var(--leather); }
+.role-sub::after {
+  content: '';
+  position: absolute;
+  inset: 10px 0 auto;
+  height: 26px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 70% 13px, transparent 0 5.5px, #f6e2c8 6px, var(--brass) 7px, var(--brass-deep) 9px, transparent 9.6px),
+    repeating-linear-gradient(90deg, rgb(243 214 203 / 0.3) 0 5px, transparent 5px 10px) 0 3px / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgb(243 214 203 / 0.3) 0 5px, transparent 5px 10px) 0 10px / 100% 1px no-repeat,
+    linear-gradient(180deg, #3a0f1d, #1a050b) 0 0 / 100% 13px no-repeat;
+}
+
+/* The task is strapped down: a real strap with a roller buckle and punched holes, cinched on arrival. */
+.task { padding-top: 60px; }
+.task::before {
+  inset: 12px 0 auto;
+  height: 34px;
+  background:
+    url('./assets/boucle.svg') 24% 50% / 37px 34px no-repeat,
+    radial-gradient(circle, #080205 0 2.4px, rgb(255 226 214 / 0.28) 2.9px, transparent 3.5px) 44% 50% / 10px 10px no-repeat,
+    radial-gradient(circle, #080205 0 2.4px, rgb(255 226 214 / 0.28) 2.9px, transparent 3.5px) 52% 50% / 10px 10px no-repeat,
+    radial-gradient(circle, #080205 0 2.4px, rgb(255 226 214 / 0.28) 2.9px, transparent 3.5px) 60% 50% / 10px 10px no-repeat,
+    radial-gradient(circle, #080205 0 2.4px, rgb(255 226 214 / 0.28) 2.9px, transparent 3.5px) 68% 50% / 10px 10px no-repeat,
+    repeating-linear-gradient(90deg, rgb(243 214 203 / 0.34) 0 5px, transparent 5px 10px) 0 6px / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgb(243 214 203 / 0.34) 0 5px, transparent 5px 10px) 0 27px / 100% 1px no-repeat,
+    var(--worn),
+    linear-gradient(180deg, #45121f, #24070f 55%, #12030a) 0 3px / 100% 28px no-repeat;
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.6));
+  animation: tug 0.55s var(--snap) 0.35s both;
+}
+.card.task { animation: undress 0.75s var(--slow) both, cinch 0.6s var(--snap) 0.3s both; }
+@keyframes tug { from { transform: translateX(-18px); } }
+@keyframes cinch { 0% { transform: scale(1.04, 0.97); } 45% { transform: scale(0.985, 1.01); } 100% { transform: none; } }
+/* Choosing tugs the chosen line toward you. */
+.opts.choose li.picked { animation: yank 0.35s var(--snap); }
+@keyframes yank { from { transform: translateX(-10px); } }
+
+/* The punishment token drops onto its ring, then swings. */
+.token { animation: drop 0.8s var(--snap) both, sway 3.2s cubic-bezier(0.37, 0, 0.63, 1) 0.8s infinite alternate; }
+@keyframes drop { from { opacity: 0; transform: translateY(-38px) rotate(-14deg); } 55% { opacity: 1; } }
+
+/* Hot wax ran under the contract's seal. */
+.seal::before { content: ''; position: absolute; top: 18px; left: 0; width: 60px; height: 66px; z-index: -1; background: url('./assets/cire.svg') center / contain no-repeat; }
+
+/* A partner's pop-up slams up rather than drifting in; harder press on every button. */
+.sheet.alert:not(.sober) { animation: rise 0.42s var(--snap); }
+.btn:active:not(:disabled) { transform: scale(0.94); transition-duration: 80ms; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .task::after { display: none; }
+  .token { opacity: 1; }
 }

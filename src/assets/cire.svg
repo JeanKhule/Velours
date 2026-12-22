@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 70">
+  <!-- Sealing wax that ran before it set: three drips under the seal. -->
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b80f33"/><stop offset="1" stop-color="#7a0a22"/></linearGradient>
+  </defs>
+  <path d="M8 20C8 31 12 33 14 40C15.5 45 13.5 52 16.5 52.5C19.5 53 18.5 45 20 40C21.5 35 26 35 27.5 41C29 48 28 63 31.5 63.5C35 64 34.5 50 36 43C37 37.5 41.5 37 43 41.5C44.5 46 44 50 47 49.5C50 49 48.5 42 50.5 36C52.5 30 56 28 56 20Z" fill="url(#w)"/>
+  <path d="M30.6 46C30.4 52 30.7 57.5 31.4 60" fill="none" stroke="#ff7a93" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M15.6 42.5C15.4 45.5 15.6 48 16.1 49.6" fill="none" stroke="#ff7a93" stroke-opacity="0.45" stroke-width="0.9" stroke-linecap="round"/>
+</svg>
