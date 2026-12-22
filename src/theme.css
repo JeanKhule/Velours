@@ -247,7 +247,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 }
 .ghost:active { background: rgb(243 214 203 / 0.08); }
 .ghost.small { min-height: 44px; padding: 7px 16px; line-height: 1.2; font-size: 0.85rem; font-weight: 500; }
-.top > .ghost { padding: 12px; }
+.top > .ghost { flex: none; padding: 12px; }
 .ghost.wide { width: 100%; padding: 14px; line-height: 1.2; }
 .ghost.hot { border-color: var(--red); background: var(--red-soft); color: #fff; }
 .ghost.danger { border-color: rgb(212 22 60 / 0.5); }
@@ -325,10 +325,10 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 .top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   padding: calc(12px + env(safe-area-inset-top)) 16px 8px;
 }
-.who { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.who { flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .pill {
   border: 1px solid rgb(212 22 60 / 0.6);
   background: var(--red-soft);
@@ -360,7 +360,7 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   border: 1px solid rgb(212 22 60 / 0.55);
   color: #ffd9df;
   border-radius: 999px;
-  padding: 4px 12px;
+  padding: 4px 10px;
   font-weight: 600;
   font-size: 0.9rem;
   min-height: 44px;
@@ -368,8 +368,10 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
   transform-origin: 17px 50%;
   animation: sway 3.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
 }
-.token { font-family: var(--body); max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.token { font-family: var(--body); flex: 0 1 auto; min-width: 0; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .token small { font-weight: 400; opacity: 0.8; }
+/* A long partner name is cut, never the counts. */
+.token small:last-child { display: inline-block; max-width: 2.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .tally { justify-content: space-around; text-align: center; }
 .tally p { color: var(--muted); }
 .tally strong { display: block; font: italic 500 2.6rem/1 var(--title); color: var(--skin); }
