@@ -1,19 +1,28 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react'
 import type { Ctx } from './App'
 import { Logo } from './App'
 import { QUESTIONS } from './questions'
 import {
   ENVIE,
   TEMPS,
+  URL_RE,
   canRequestMood,
+  cleanLinks,
+  cleanUrl,
   contractLine,
   loops,
+  moodParts,
+  picked,
   questionOfDay,
+  safeUrl,
   safeworded,
   signatures,
+  taskOpts,
+  taskSummary,
   tokens,
   type Ev,
   type Loop,
+  type TaskOpt,
 } from './logic'
 
 const seedOf = (ctx: Ctx) => [ctx.state.me.id, ctx.state.partner!.id].sort().join('|')
@@ -54,6 +63,41 @@ function TextBox(props: { placeholder: string; max: number; cta: string; onSend:
     </form>
   )
 }
+
+// A web link: plain text, the site's name shown, opened outside the app, nothing fetched beforehand.
+function WebLink({ url }: { url: string }) {
+  const u = safeUrl(url)
+  if (!u) return <>{url}</>
+  return (
+    <a className="weblink" href={u.href} title={u.href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+      {u.hostname.replace(/^www\./, '')}
+      <span aria-hidden> ↗</span>
+    </a>
+  )
+}
+
+// Free text with its web links made tappable (React escapes the rest: no HTML gets through).
+function Linked({ text }: { text: string }) {
+  const out: (string | JSX.Element)[] = []
+  let last = 0
+  for (const m of text.matchAll(URL_RE)) {
+    out.push(text.slice(last, m.index), <WebLink key={m.index} url={m[0]} />)
+    last = m.index! + m[0].length
+  }
+  out.push(text.slice(last))
+  return <>{out}</>
+}
+
+const Opt = ({ o }: { o: TaskOpt }) => (
+  <>
+    <Linked text={o.text} />
+    {o.url && (
+      <span className="optlink">
+        <WebLink url={o.url} />
+      </span>
+    )}
+  </>
+)
 
 /* ---------- Question du jour ---------- */
 
@@ -113,10 +157,10 @@ export function QuestionTab({ ctx }: { ctx: Ctx }) {
           <p className="kicker">Messagerie du jour</p>
           {chat.map((m) => (
             <p key={m.id} className={m.by === state.me.id ? 'bubble me' : 'bubble'}>
-              {'text' in m && m.text}
+              {'text' in m && <Linked text={m.text} />}
             </p>
           ))}
-          <TextBox placeholder="Écris…" max={1000} cta="Ajouter" rows={2} onSend={(text) => act({ type: 'chat', text })} />
+          <TextBox placeholder="Écris…" max={1000} cta="Ajouter" rows={2} onSend={(text) => act({ type: 'chat', text: cleanLinks(text) })} />
           <p className="hint left">Tes messages partent quand tu appuies sur « Envoyer ».</p>
         </div>
       )}
@@ -168,7 +212,137 @@ function Safeword({ act }: { act: Ctx['act'] }) {
   )
 }
 
-const moodLine = (l: Loop) => (l.mood ? `Envie ${l.mood.envie}/4 · Temps ${l.mood.temps}/4` : '')
+// "Envie 3/4 · <label>" then "Temps 2/4 · <label>", one per line.
+const MoodLines = ({ m }: { m: { envie: number; temps: number } }) => (
+  <>
+    {moodParts(m).map((line) => {
+      const [score, label] = line.split(' · ')
+      return (
+        <p key={score} className="moodline">
+          <strong>{score}</strong> · {label}
+        </p>
+      )
+    })}
+  </>
+)
+
+// The proposed tasks. With several: the chosen one marked, the others kept, faded.
+function TaskView({ l, only, cls = 'q' }: { l: Loop; only?: boolean; cls?: string }) {
+  const opts = taskOpts(l.task!)
+  const p = picked(l)
+  if (opts.length === 1 || (only && p !== undefined))
+    return (
+      <p className={cls}>
+        <Opt o={opts[p ?? 0]} />
+      </p>
+    )
+  return (
+    <>
+      <ol className="opts">
+        {opts.map((o, i) => (
+          <li key={i} className={p === undefined ? '' : i === p ? 'picked' : 'dropped'}>
+            <Opt o={o} />
+            {i === p && <em className="mark">Choisie</em>}
+          </li>
+        ))}
+      </ol>
+      {p === undefined && l.status !== 'encours' && <p className="muted small-note">Aucune choisie.</p>}
+    </>
+  )
+}
+
+// One to three tasks, each with an optional web link. Several: the receiver keeps one.
+function TaskComposer({ them, onSend }: { them: string; onSend: (opts: TaskOpt[]) => void }) {
+  const [opts, setOpts] = useState<TaskOpt[]>([{ text: '', url: '' }])
+  const [error, setError] = useState('')
+  const set = (i: number, o: Partial<TaskOpt>) => setOpts(opts.map((x, k) => (k === i ? { ...x, ...o } : x)))
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    const out: TaskOpt[] = []
+    for (const [i, o] of opts.entries()) {
+      const url = o.url?.trim() ? cleanUrl(o.url) : undefined
+      if (o.url?.trim() && !url) return setError(`Lien de la tâche ${i + 1} refusé : seulement une adresse web (https://…).`)
+      out.push({ text: cleanLinks(o.text.trim()), ...(url && { url }) })
+    }
+    onSend(out)
+  }
+  return (
+    <form className="stack" noValidate onSubmit={submit}>
+      {opts.map((o, i) => (
+        <div key={i} className="stack-in compose">
+          {opts.length > 1 && (
+            <div className="row">
+              <p className="kicker">Tâche {i + 1}</p>
+              <button type="button" className="ghost small" onClick={() => (setOpts(opts.filter((_, k) => k !== i)), setError(''))}>
+                Retirer
+              </button>
+            </div>
+          )}
+          <textarea
+            className="input"
+            rows={opts.length > 1 ? 3 : 4}
+            maxLength={1000}
+            aria-label={`Tâche ${i + 1}`}
+            placeholder={i ? 'Une autre tâche possible' : 'Écris la tâche, adaptée à ce mood'}
+            value={o.text}
+            onChange={(e) => set(i, { text: e.target.value })}
+          />
+          <input
+            className="input"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            autoCapitalize="off"
+            aria-label={`Lien web de la tâche ${i + 1} (facultatif)`}
+            placeholder="Lien web (facultatif)"
+            value={o.url}
+            onChange={(e) => (set(i, { url: e.target.value }), setError(''))}
+          />
+        </div>
+      ))}
+      {opts.length < 3 && (
+        <button type="button" className="ghost wide" onClick={() => setOpts([...opts, { text: '', url: '' }])}>
+          Ajouter une tâche
+        </button>
+      )}
+      {opts.length > 1 && <p className="hint left">{them} n'en gardera qu'une.</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <button className="btn" disabled={!opts.every((o) => o.text.trim())}>
+        {opts.length > 1 ? `Envoyer les ${opts.length} tâches` : 'Envoyer la tâche'}
+      </button>
+    </form>
+  )
+}
+
+// The receiver keeps one of the proposed tasks: select, then confirm (it cannot be changed afterwards).
+function ChooseTask({ l, them, act }: { l: Loop; them: string; act: Ctx['act'] }) {
+  const [sel, setSel] = useState<number>()
+  const opts = taskOpts(l.task!)
+  return (
+    <>
+      <div className="card task">
+        <p className="kicker">{them} te propose {opts.length} tâches</p>
+        <p className="hint left">Choisis-en une. Une seule, et c'est définitif.</p>
+        <ol className="opts choose">
+          {opts.map((o, i) => (
+            <li key={i} className={sel === i ? 'picked' : ''}>
+              <Opt o={o} />
+              <button className={sel === i ? 'ghost small hot' : 'ghost small'} aria-pressed={sel === i} onClick={() => setSel(i)}>
+                {sel === i ? `Tâche ${i + 1} choisie` : `Choisir la tâche ${i + 1}`}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p className="hint">À réaliser avant minuit, sinon un token punition tombe.</p>
+      <button className="btn" disabled={sel === undefined} onClick={() => act({ type: 'choice', req: l.req.id, pick: sel! })}>
+        Valider mon choix
+      </button>
+    </>
+  )
+}
+
+const statusWord = (l: Loop) => (l.status === 'fait' ? 'faite' : l.status === 'safeword' ? 'safeword' : l.status === 'nonrealisee' ? 'non réalisée' : 'en cours')
 
 function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
   const { state, role, act } = ctx
@@ -194,8 +368,7 @@ function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
   const moodCard = l.mood && (
     <div className="card">
       <p className="kicker">Mood de {giver ? them : 'toi'}</p>
-      <p><strong>Envie :</strong> {ENVIE[l.mood.envie - 1]}</p>
-      <p><strong>Temps :</strong> {TEMPS[l.mood.temps - 1]}</p>
+      <MoodLines m={l.mood} />
     </div>
   )
 
@@ -213,7 +386,12 @@ function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
         {moodCard}
         <div className="card">
           <p className="kicker">Tâche à exécuter</p>
-          <TextBox placeholder="Écris la tâche, adaptée à ce mood" max={1000} cta="Envoyer la tâche" rows={4} onSend={(text) => act({ type: 'task', req: l.req.id, text })} />
+          <TaskComposer
+            them={them}
+            onSend={(opts) =>
+              act({ type: 'task', req: l.req.id, text: taskSummary(opts), ...((opts.length > 1 || opts[0].url) && { opts }) })
+            }
+          />
         </div>
       </>
     ) : (
@@ -223,10 +401,13 @@ function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
       </>
     )
 
+  const several = !!l.task && taskOpts(l.task).length > 1
   const taskCard = l.task && (
     <div className="card task">
-      <p className="kicker">{giver ? `Tâche donnée à ${them}` : `Ta tâche, de la part de ${them}`}</p>
-      <p className="q">{l.task.text}</p>
+      <p className="kicker">
+        {giver ? (several ? `Tâches proposées à ${them}` : `Tâche donnée à ${them}`) : `Ta tâche, de la part de ${them}`}
+      </p>
+      <TaskView l={l} only={!giver} />
     </div>
   )
 
@@ -235,9 +416,18 @@ function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
       return (
         <>
           {taskCard}
-          <div className="card arch"><p>{them} a jusqu'à la fin du jour pour t'obéir.</p></div>
+          <div className="card arch">
+            <p>
+              {several && picked(l) === undefined
+                ? `${them} choisit l'une de tes ${taskOpts(l.task!).length} tâches, puis a jusqu'à la fin du jour pour t'obéir.`
+                : several
+                  ? `${them} a fait son choix et a jusqu'à la fin du jour pour t'obéir.`
+                  : `${them} a jusqu'à la fin du jour pour t'obéir.`}
+            </p>
+          </div>
         </>
       )
+    if (picked(l) === undefined) return <ChooseTask l={l} them={them} act={act} />
     if (!doing)
       return (
         <>
@@ -409,8 +599,8 @@ export function History({ ctx }: { ctx: Ctx }) {
                 {given.map((l) => (
                   <tr key={l.req.id}>
                     <td>{new Date(l.req.day + 'T12:00').toLocaleDateString('fr-FR')}</td>
-                    <td>{l.mood ? `${l.mood.envie} / ${l.mood.temps}` : '–'}</td>
-                    <td>{l.task?.text ?? '–'}</td>
+                    <td className="mood">{l.mood ? <MoodLines m={l.mood} /> : '–'}</td>
+                    <td className="tasks">{l.task ? <TaskView l={l} cls="" /> : '–'}</td>
                     {l.done ? (
                       <>
                         <td>{l.done.plu}</td><td>{l.done.pendant}</td><td>{l.done.apres}</td><td>{l.done.comment}</td>
@@ -430,10 +620,13 @@ export function History({ ctx }: { ctx: Ctx }) {
         <div className="card">
           <p className="kicker">Tâches reçues</p>
           {received.map((l) => (
-            <p key={l.req.id}>
-              <span className="muted">{new Date(l.req.day + 'T12:00').toLocaleDateString('fr-FR')} · {moodLine(l)} ·</span> {l.task!.text}{' '}
-              <em>({l.status === 'fait' ? 'faite' : l.status === 'safeword' ? 'safeword' : l.status === 'nonrealisee' ? 'non réalisée' : 'en cours'})</em>
-            </p>
+            <div key={l.req.id} className="received">
+              <p className="muted">
+                {new Date(l.req.day + 'T12:00').toLocaleDateString('fr-FR')} · <em>{statusWord(l)}</em>
+              </p>
+              {l.mood && <MoodLines m={l.mood} />}
+              <TaskView l={l} cls="" />
+            </div>
           ))}
         </div>
       )}
@@ -451,7 +644,7 @@ export function History({ ctx }: { ctx: Ctx }) {
             <p><strong>Toi :</strong> {a && 'text' in a ? a.text : '–'}</p>
             <p><strong>{partner.pseudo} :</strong> {b && 'text' in b ? b.text : '–'}</p>
             {ev.filter((e) => e.type === 'chat').sort(byAt).map((m) => (
-              <p key={m.id} className={m.by === state.me.id ? 'bubble me' : 'bubble'}>{'text' in m && m.text}</p>
+              <p key={m.id} className={m.by === state.me.id ? 'bubble me' : 'bubble'}>{'text' in m && <Linked text={m.text} />}</p>
             ))}
           </details>
         )

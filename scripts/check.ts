@@ -2,7 +2,7 @@
 import assert from 'node:assert'
 import { deriveKey, seal, unseal } from '../src/crypto.ts'
 import { newKeyPair, sharedKey, sealEnvelope, openEnvelope, safetyCode, extractCode, Incomplete } from '../src/envelope.ts'
-import { loops, tokens, canRequestMood, contractLine, questionOfDay, prune, type Ev } from '../src/logic.ts'
+import { loops, tokens, canRequestMood, contractLine, questionOfDay, prune, picked, taskSummary, cleanUrl, cleanLinks, safeUrl, moodParts, type Ev } from '../src/logic.ts'
 
 // Vault: right PIN opens, wrong PIN fails, nothing in clear.
 const salt = crypto.getRandomValues(new Uint8Array(16))
@@ -54,6 +54,26 @@ const sign = { ...ev('a', D2, { type: 'sign', path: 'M0 0' }), at: '2026-10-16T1
 const reset = { ...ev('a', D2, { type: 'reset' }), at: '2026-10-16T11:00' }
 const after = { ...ev('a', D2, { type: 'moodRequest', role: 'Dom' }), at: '2026-10-16T12:00' }
 assert.deepStrictEqual(prune([old, sign, reset, after, req]).map((e) => e.id), [sign.id, reset.id, after.id, req.id])
+// Several tasks: the receiver's pick counts (never the giver's, never out of range); one token at most, even without a choice.
+const r3 = ev('dom', D1, { type: 'moodRequest', role: 'Dom' })
+const opts = [{ text: 'a' }, { text: 'b', url: 'https://x.fr/' }, { text: 'c' }]
+const l3: Ev[] = [r3, ev('sub', D1, { type: 'mood', req: r3.id, role: 'Sub', envie: 4, temps: 1 }), ev('dom', D1, { type: 'task', req: r3.id, text: taskSummary(opts), opts })]
+assert.strictEqual(picked(loops(l3, D1)[0]), undefined)
+assert.strictEqual(picked(loops([...l3, ev('dom', D1, { type: 'choice', req: r3.id, pick: 0 })], D1)[0]), undefined, 'giver cannot choose')
+assert.strictEqual(picked(loops([...l3, ev('sub', D1, { type: 'choice', req: r3.id, pick: 7 })], D1)[0]), undefined, 'out of range')
+assert.strictEqual(picked(loops([...l3, ev('sub', D1, { type: 'choice', req: r3.id, pick: 1 })], D1)[0]), 1)
+assert.strictEqual(tokens(l3, 'sub', D2), 1, 'no choice, nothing done: one token')
+assert.strictEqual(picked(loops(log, D1)[0]), 0, 'a single task needs no choice')
+assert.strictEqual(taskSummary(opts), '1) a\n\n2) b\nhttps://x.fr/\n\n3) c')
+assert.deepStrictEqual(moodParts({ envie: 3, temps: 2 }), ["Envie 3/4 · Je suis trempé·e / raide, j'en veux", 'Temps 2/4 · Une petite pause salace'])
+// Links: http(s) only; trackers dropped, the rest kept as typed.
+for (const bad of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,<b>x', 'file:///etc/passwd', 'vbscript:x', 'mailto:a@b.fr', 'blob:https://x.fr/1', 'pas un lien', 'localhost:3000'])
+  assert.strictEqual(cleanUrl(bad), undefined, bad)
+assert.strictEqual(safeUrl('javascript:alert(1)'), undefined)
+assert.strictEqual(cleanUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=AbC123&utm_source=x&t=42#c'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42#c')
+assert.strictEqual(cleanUrl('https://x.fr/a?q=%C3%A9t%C3%A9+chaud&fbclid=IwAR0&igsh=MWQ1&UTM_Medium=y'), 'https://x.fr/a?q=%C3%A9t%C3%A9+chaud')
+assert.strictEqual(cleanUrl('x.fr/page'), 'https://x.fr/page')
+assert.strictEqual(cleanLinks('Regarde https://x.fr/a?utm_source=y, puis (https://y.fr/b?si=1).'), 'Regarde https://x.fr/a, puis (https://y.fr/b).')
 console.log('all checks ok')
 
 // The pairing QR must decode with the scanner we ship.

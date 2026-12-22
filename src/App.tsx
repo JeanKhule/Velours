@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import logoSvg from './logo.svg?raw'
 import { createProfile, hasProfile, save, unlock, wipe, type Session, type State } from './vault'
 import { Incomplete, extractCode, openEnvelope, safetyCode, sealEnvelope, sharedKey } from './envelope'
-import { alertFor, dayOf, prune, tokens, type Alert, type Ev, type NewEv, type Role } from './logic'
+import { alertFor, dayOf, moodParts, prune, tokens, type Alert, type Ev, type NewEv, type Role } from './logic'
 import { MyQr, Pair } from './Pair'
 import { Contract, History, QuestionTab, TaskTab } from './Tabs'
 
@@ -574,13 +574,17 @@ export function Sheet(props: { title: string; children: ReactNode; onClose: () =
 // One pop-up per received link: what happened, and one button straight to where to act.
 function alertCopy({ kind, ev, status }: Alert, them: string, today: string): [title: string, text: string, cta: string, tab: Tab] {
   const tache = ev.day === today ? 'Tâche du jour' : 'Historique'
+  const mood = ev.type === 'mood' ? moodParts(ev).join('\n') + '\n\n' : ''
   switch (kind) {
     case 'safeword': return ['Safeword', `${them} a prononcé le safeword. Le jeu s'arrête pour aujourd'hui. Prenez soin l'un de l'autre, et parlez-en.`, 'Voir', 'Tâche du jour']
     case 'moodRequest': return [`${them} demande ton mood`, 'Dis-lui dans quel état tu es, et combien de temps tu lui offres.', 'Donner mon mood', 'Tâche du jour']
-    case 'task': return ['Une tâche t’attend', `${them} a décidé de ce que tu vas faire. À réaliser avant minuit.`, 'Voir la tâche', tache]
+    case 'task': return ev.type === 'task' && (ev.opts?.length ?? 0) > 1
+      ? ['Une tâche t’attend', `${them} te propose ${ev.opts!.length} tâches. Choisis-en une, à réaliser avant minuit.`, 'Choisir ma tâche', tache]
+      : ['Une tâche t’attend', `${them} a décidé de ce que tu vas faire. À réaliser avant minuit.`, 'Voir la tâche', tache]
+    case 'choice': return [`${them} a choisi sa tâche`, `La tâche ${'pick' in ev ? ev.pick + 1 : ''} est retenue. À réaliser avant minuit.`, 'Voir son choix', tache]
     case 'mood': return status === 'sanstache'
-      ? [`Mood de ${them} reçu`, "Même rôle aujourd'hui : mood partagé, sans tâche.", 'Voir son mood', tache]
-      : [`Mood de ${them} reçu`, "Son envie est entre tes mains. À toi de choisir ce qui l'attend.", 'Choisir une tâche', tache]
+      ? [`Mood de ${them} reçu`, mood + "Même rôle aujourd'hui : mood partagé, sans tâche.", 'Voir son mood', tache]
+      : [`Mood de ${them} reçu`, mood + "Son envie est entre tes mains. À toi de choisir ce qui l'attend.", 'Choisir une tâche', tache]
     case 'done': return ['Tâche accomplie', `${them} a obéi et t'envoie son compte rendu.`, 'Lire son compte rendu', tache]
     case 'tokenUse': return ['Token levé', `${them} a décompté un de tes tokens punition.`, "Voir l'historique", 'Historique']
     case 'question': return [`${them} pose la question du jour`, 'text' in ev ? ev.text : '', 'Répondre', 'Question du jour']

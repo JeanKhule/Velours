@@ -13,6 +13,7 @@ const BASE = `http://localhost:${PORT}/`
 const DAY = (d) => new Date(`2026-10-${d}T20:00:00`)
 
 const results = []
+const lengths = {} // real full-URL lengths of the task links
 const errors = []
 const foreign = []
 let failed = false
@@ -316,6 +317,24 @@ try {
     assert.match(await panel(A), /Que tu me fasses attendre\.[\s\S]*Ce soir \?/)
   })
 
+  await check('Messagerie : lien web touchable (nom du site visible, traceurs retirés, hors de l’app), aucun HTML injecté', async () => {
+    await B.getByPlaceholder('Écris…').fill('Regarde ça : https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=AbCdEf123&utm_source=ig_web, et dis-moi.')
+    await btn(B, 'Ajouter').click()
+    await B.getByPlaceholder('Écris…').fill('javascript:alert(1) <img src=x onerror="window.__x=1"> data:text/html,<b>x</b>')
+    await btn(B, 'Ajouter').click()
+    await deliver(A, await send(B))
+    const a = A.locator('.chat a.weblink')
+    assert.strictEqual(await a.count(), 1, 'un seul lien : javascript: et data: restent du texte')
+    assert.strictEqual(await a.innerText(), 'youtube.com ↗')
+    assert.strictEqual(await a.getAttribute('href'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+    assert.strictEqual(await a.getAttribute('target'), '_blank')
+    assert.deepStrictEqual((await a.getAttribute('rel')).split(' ').sort(), ['noopener', 'noreferrer'])
+    assert.match(await panel(A), /Regarde ça : youtube\.com ↗, et dis-moi\./)
+    assert.match(await panel(A), /javascript:alert\(1\) <img src=x onerror="window.__x=1"> data:text\/html,<b>x<\/b>/)
+    assert.strictEqual(await A.locator('.chat img, .chat b').count(), 0)
+    assert.strictEqual(await A.evaluate(() => window.__x), undefined)
+  })
+
   await check('Longue soirée : liens courts (seul le non-reçu repart), lien perdu rattrapé, lien coupé signalé', async () => {
     const say = async (p, i, text) => {
       await p.context().clock.setFixedTime(new Date(DAY(16).getTime() + 60_000 + i * 1000)) // one message per second
@@ -377,14 +396,18 @@ try {
     await tab(A, 'Contrat')
     await deliver(A, link, true)
     assert.strictEqual(A.alert, 'Mood de Velours reçu', 'pop-up : mood reçu')
+    assert.match(await A.locator('.sheet.alert').innerText(), /Envie 3\/4 · Je suis trempé·e \/ raide, j'en veux\s+Temps 2\/4 · Une petite pause salace/)
     await follow(A, 'Choisir une tâche', 'Tâche du jour')
     assert.match(await panel(A), /Tâche à exécuter/)
+    assert.match(await panel(A), /Envie 3\/4 · Je suis trempé·e \/ raide, j'en veux[\s\S]*Temps 2\/4 · Une petite pause salace/)
+    assert.match(await panel(B), /Envie 3\/4 · Je suis trempé·e[\s\S]*Temps 2\/4 · Une petite pause salace/)
   })
 
-  await check('Tâche : rédaction et envoi', async () => {
+  await check('Tâche : rédaction et envoi (une seule tâche, comme avant)', async () => {
     await A.getByPlaceholder('Écris la tâche, adaptée à ce mood').fill('Porte le collier rouge ce soir.')
     await btn(A, 'Envoyer la tâche').click()
     const link = await grab(A)
+    lengths['1 tâche'] = link.length
     await tab(B, 'Historique')
     await deliver(B, link, true)
     assert.strictEqual(B.alert, 'Une tâche t’attend', 'pop-up : tâche reçue')
@@ -413,7 +436,10 @@ try {
   await check('Historique du donneur : tableau complet + tri « Les mieux notées »', async () => {
     await tab(A, 'Historique')
     const row = await A.locator('tbody tr').first().innerText()
-    assert.match(row, /16\/10\/2026\s+3 \/ 2\s+Porte le collier rouge ce soir\.\s+4\s+3\s+4\s+Troublant/)
+    assert.match(row, /16\/10\/2026\s+Envie 3\/4 · Je suis trempé·e \/ raide, j'en veux\s+Temps 2\/4 · Une petite pause salace\s+Porte le collier rouge ce soir\.\s+4\s+3\s+4\s+Troublant/)
+    assert.strictEqual(await A.locator('tbody .opts').count(), 0, 'une seule tâche : pas de liste')
+    await tab(B, 'Historique')
+    assert.match(await panel(B), /Tâches reçues[\s\S]*16\/10\/2026 · faite\s*Envie 3\/4 · Je suis trempé·e[\s\S]*Temps 2\/4 · Une petite pause salace\s*Porte le collier rouge ce soir\./)
     await btn(A, 'Les mieux notées').click()
     await btn(A, 'Par date').waitFor()
   })
@@ -464,17 +490,32 @@ try {
     assert.match(await panel(B), /vendredi 16 octobre/)
   })
 
-  await check('Jour 2 : tâche donnée mais non réalisée', async () => {
+  await check('Jour 2 : trois tâches proposées en un seul lien, le receveur doit choisir avant « Fait »', async () => {
     await tab(A, 'Tâche du jour')
     await tab(B, 'Tâche du jour')
     await btn(A, 'Demander ton mood').click()
     await deliver(B, await grab(A))
     await btn(B, 'Valider').click()
     await deliver(A, await grab(B))
-    await A.getByPlaceholder('Écris la tâche, adaptée à ce mood').fill('Écris-moi un poème.')
-    await btn(A, 'Envoyer la tâche').click()
-    await deliver(B, await grab(A))
-    assert.match(await panel(B), /avant minuit/)
+    await A.getByPlaceholder('Écris la tâche, adaptée à ce mood').fill('Envoie-moi une photo de toi en sous-vêtements avant 22 h, sans un mot.')
+    await btn(A, 'Ajouter une tâche').click()
+    await btn(A, 'Ajouter une tâche').click()
+    assert.strictEqual(await btn(A, 'Ajouter une tâche').count(), 0, 'trois au plus')
+    await A.getByPlaceholder('Une autre tâche possible').nth(0).fill("Ce soir, tu m'attends à genoux près de la porte, les mains dans le dos.")
+    await A.getByPlaceholder('Une autre tâche possible').nth(1).fill('Écris-moi un poème.')
+    await btn(A, 'Envoyer les 3 tâches').click()
+    const link = await grab(A)
+    lengths['3 tâches'] = link.length
+    await deliver(B, link, true)
+    assert.match(await B.locator('.sheet.alert').innerText(), /Maitre te propose 3 tâches\. Choisis-en une/)
+    await B.locator('.sheet.alert').getByRole('button').last().click()
+    await B.locator('.notice').click()
+    const t = await panel(B)
+    assert.match(t, /Maitre te propose 3 tâches[\s\S]*sous-vêtements[\s\S]*à genoux[\s\S]*un poème\./)
+    assert.strictEqual(await btn(B, 'Fait').count(), 0, 'pas de « Fait » avant le choix')
+    assert.ok(await btn(B, 'Valider mon choix').isDisabled())
+    await btn(B, 'Safeword').waitFor() // tasks received: the safeword is there
+    assert.match(await panel(A), /Velours choisit l'une de tes 3 tâches/)
   })
 
   await check('Pop-up : tâche pas encore faite → rappelée après le PIN, plus le lendemain', async () => {
@@ -496,6 +537,7 @@ try {
     await tab(A, 'Historique')
     assert.match(await panel(A), /Non réalisée/)
     assert.match(await panel(A), /Velours doit 1 token/)
+    assert.match(await A.locator('tbody tr', { hasText: '17/10/2026' }).innerText(), /sous-vêtements[\s\S]*à genoux[\s\S]*un poème\.\s+Aucune choisie\.\s+Non réalisée/)
   })
 
   await check('Token : un toucher ouvre l’explication (comment il tombe, qui le décompte, safeword, sans limite)', async () => {
@@ -511,6 +553,7 @@ try {
   await check('Jour 3 : seul le donneur décompte un token', async () => {
     await tab(B, 'Historique')
     assert.strictEqual(await btn(B, 'Décompter un token').count(), 0)
+    assert.match(await panel(B), /17\/10\/2026 · non réalisée[\s\S]*sous-vêtements[\s\S]*à genoux[\s\S]*un poème\.Aucune choisie\./)
     await btn(A, 'Décompter un token').click()
     await deliver(B, await grab(A))
     assert.strictEqual(B.alert, 'Token levé', 'pop-up : token décompté')
@@ -518,7 +561,7 @@ try {
     assert.strictEqual(await A.locator('.token').innerText(), '0 toi · 0 Velours')
   })
 
-  await check('Jour 3 : safeword → fin du jeu pour la journée, question toujours dispo', async () => {
+  await check('Jour 3 : trois tâches avec liens web (traceurs retirés, javascript: refusé), choix transmis au donneur, safeword toujours là', async () => {
     await tab(A, 'Tâche du jour')
     await tab(B, 'Tâche du jour')
     await btn(A, 'Demander ton mood').click()
@@ -526,9 +569,41 @@ try {
     assert.strictEqual(await btn(B, 'Safeword').count(), 0, 'no safeword before a task is received')
     await btn(B, 'Valider').click()
     await deliver(A, await grab(B))
-    await A.getByPlaceholder('Écris la tâche, adaptée à ce mood').fill('Mets-toi à genoux.')
-    await btn(A, 'Envoyer la tâche').click()
-    await deliver(B, await grab(A))
+    const url = (i) => A.getByPlaceholder('Lien web (facultatif)').nth(i)
+    await A.getByPlaceholder('Écris la tâche, adaptée à ce mood').fill('Mets cette chanson et danse pour moi, rien que pour moi, sans détourner les yeux.')
+    await url(0).fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=Gx7kP2mQwZ8bR4nT&utm_source=whatsapp')
+    await btn(A, 'Ajouter une tâche').click()
+    await A.getByPlaceholder('Une autre tâche possible').nth(0).fill('Commande ce bandeau en satin. Tu le porteras la prochaine fois que je rentre.')
+    await url(1).fill('https://www.amazon.fr/dp/B08L5WRHMB/ref=sr_1_3?crid=2Q9ZJX4K7&keywords=bandeau+satin+noir&qid=1734870000&sprefix=bandeau%2Caps%2C98&sr=8-3&utm_source=ig&fbclid=IwAR2xYz')
+    await btn(A, 'Ajouter une tâche').click()
+    await A.getByPlaceholder('Une autre tâche possible').nth(1).fill("Écoute cet épisode au lit ce soir, et raconte-moi ce qui t'a troublé·e.")
+    await url(2).fill('javascript:alert(1)')
+    await btn(A, 'Envoyer les 3 tâches').click()
+    assert.match(await A.getByRole('alert').innerText(), /Lien de la tâche 3 refusé/)
+    assert.strictEqual(await A.locator('.sheet').count(), 0, 'rien envoyé')
+    await url(2).fill('https://open.spotify.com/episode/4rOoJ6Egrf8K2IrywzwOMk?si=a1b2c3d4e5f64a7b&igsh=MWQ1ZGUxMzBkMw%3D%3D')
+    await btn(A, 'Envoyer les 3 tâches').click()
+    const link = await grab(A)
+    lengths['3 tâches + 3 liens'] = link.length
+    await deliver(B, link)
+    const hrefs = await B.locator('.opts a.weblink').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.target, a.rel]))
+    assert.deepStrictEqual(hrefs, [
+      ['youtube.com ↗', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', '_blank', 'noopener noreferrer'],
+      ['amazon.fr ↗', 'https://www.amazon.fr/dp/B08L5WRHMB/ref=sr_1_3?crid=2Q9ZJX4K7&keywords=bandeau+satin+noir&qid=1734870000&sprefix=bandeau%2Caps%2C98&sr=8-3', '_blank', 'noopener noreferrer'],
+      ['open.spotify.com ↗', 'https://open.spotify.com/episode/4rOoJ6Egrf8K2IrywzwOMk', '_blank', 'noopener noreferrer'],
+    ])
+    await btn(B, 'Choisir la tâche 2').click()
+    await btn(B, 'Valider mon choix').click()
+    const choice = await grab(B)
+    assert.match(await panel(B), /Ta tâche, de la part de Maitre[\s\S]*bandeau en satin/)
+    assert.doesNotMatch(await panel(B), /Mets cette chanson/, 'le receveur ne voit plus que sa tâche')
+    await deliver(A, choice, true)
+    assert.strictEqual(A.alert, 'Velours a choisi sa tâche', 'pop-up : choix reçu')
+    await follow(A, 'Voir son choix', 'Tâche du jour')
+    assert.match(await A.locator('.opts li.picked').innerText(), /bandeau en satin[\s\S]*amazon\.fr ↗[\s\S]*Choisie/)
+    assert.strictEqual(await A.locator('.opts li.dropped').count(), 2)
+    assert.match(await panel(A), /Velours a fait son choix/)
+    await btn(B, 'Fait').waitFor()
     await btn(B, 'Safeword').click()
     await btn(B, /^Prononcer le safeword/).click()
     const sw = await grab(B)
@@ -573,6 +648,46 @@ try {
     assert.strictEqual(B.alert, 'Maitre demande ton mood', 'pop-up : le plus urgent d’abord')
     assert.match(await panel(B), /Maitre demande ton mood/)
     await btn(B, 'Demander ton mood').waitFor()
+  })
+
+  await check('Jour 4 : deux tâches, choix puis « Fait » : le compte rendu et le choix arrivent chez le donneur', async () => {
+    await btn(B, 'Valider').click()
+    await deliver(A, await grab(B))
+    await A.getByPlaceholder('Écris la tâche, adaptée à ce mood').fill('Masse-moi les pieds dix minutes, en silence.')
+    await btn(A, 'Ajouter une tâche').click()
+    await btn(A, 'Ajouter une tâche').click()
+    await A.getByPlaceholder('Une autre tâche possible').nth(1).fill('à retirer')
+    await btn(A, 'Retirer').nth(2).click()
+    await A.getByPlaceholder('Une autre tâche possible').nth(0).fill('Choisis ma tenue de demain, des chaussettes au collier.')
+    await btn(A, 'Envoyer les 2 tâches').click()
+    await deliver(B, await grab(A))
+    await btn(B, 'Choisir la tâche 1').click()
+    await btn(B, 'Valider mon choix').click()
+    await deliver(A, await grab(B))
+    await btn(B, 'Fait').click()
+    await B.getByPlaceholder('Commentaire (obligatoire)').fill('Tu as fermé les yeux.')
+    await btn(B, 'Valider et envoyer').click()
+    await deliver(A, await grab(B))
+    assert.strictEqual(A.alert, 'Tâche accomplie')
+    assert.match(await panel(A), /Masse-moi les pieds[\s\S]*Choisie[\s\S]*Choisis ma tenue[\s\S]*Accomplie[\s\S]*Tu as fermé les yeux\./)
+    assert.doesNotMatch(await panel(A), /à retirer/)
+  })
+
+  await check('Historique : les 2 ou 3 tâches proposées restent visibles des deux côtés, le choix marqué', async () => {
+    await tab(A, 'Historique')
+    await tab(B, 'Historique')
+    const rowA = (d) => A.locator('tbody tr', { hasText: d })
+    assert.match(await rowA('19/10/2026').locator('li.picked').innerText(), /Masse-moi les pieds[\s\S]*Choisie/)
+    assert.match(await rowA('19/10/2026').locator('li.dropped').innerText(), /Choisis ma tenue/)
+    assert.match(await rowA('18/10/2026').locator('li.picked').innerText(), /bandeau en satin[\s\S]*Choisie/)
+    assert.strictEqual(await rowA('18/10/2026').locator('li').count(), 3)
+    assert.match(await rowA('18/10/2026').innerText(), /Safeword/)
+    for (const [d, n, chosen] of [['19/10/2026', 2, /Masse-moi les pieds/], ['18/10/2026', 3, /bandeau en satin/]]) {
+      const item = B.locator('.received', { hasText: d })
+      assert.strictEqual(await item.locator('li').count(), n)
+      assert.match(await item.locator('li.picked').innerText(), chosen)
+    }
+    assert.strictEqual(await B.locator('.received', { hasText: '17/10/2026' }).locator('li.picked').count(), 0)
   })
 
   await check('Jour 4 : contrat « Switch face à Switch »', async () => {
@@ -726,6 +841,7 @@ try {
   if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/f', '/t'], { stdio: 'ignore' })
 }
 
+for (const [k, v] of Object.entries(lengths)) console.log(`Longueur du lien (${k}) : ${v} caractères`)
 for (const [s, name, why] of results) console.log(`${s} ${name}${why ? `\n       → ${why}` : ''}`)
 const ok = results.filter((r) => r[0] === 'OK  ').length
 console.log(`\n${ok}/${results.length} vérifications réussies`)

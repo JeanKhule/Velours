@@ -536,6 +536,26 @@ h2 { font-size: 1.7rem; line-height: 1.15; }
 }
 .bubble.me { align-self: flex-end; background: linear-gradient(160deg, #a10c2c, #5c0a1c); border-color: transparent; border-radius: 20px 20px 6px 20px; }
 
+/* Web links: the site's name only, underlined by a red seam. Opened outside the app. */
+.weblink { color: var(--skin); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.bubble.me .weblink { color: #fff; text-decoration-color: #ffd9df; }
+.optlink { display: block; margin-top: 4px; font-size: 0.95rem; }
+
+/* Several tasks: numbered in Bodoni, the chosen one lit, the others faded and struck. */
+.opts { margin: 0; padding: 0 0 0 1.5em; display: flex; flex-direction: column; gap: 14px; }
+.opts li { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 4px; }
+.opts li::marker { color: var(--red); font: italic 600 1.1em var(--title); }
+.task .opts { font-size: 1.08rem; color: #fff4f0; }
+.opts li.dropped { opacity: 0.45; text-decoration: line-through; text-decoration-color: rgb(205 179 173 / 0.6); }
+.opts.choose li > button { display: block; margin-top: 10px; }
+.mark { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; border: 1px solid rgb(212 22 60 / 0.6); background: var(--red-soft); color: #ffd9df; font: italic 500 0.85rem var(--title); white-space: nowrap; }
+.compose + .compose { border-top: 1px solid var(--line); padding-top: 14px; }
+.moodline { margin: 0 0 4px; }
+.alert .hint { white-space: pre-line; }
+.small-note { font-size: 0.85rem; margin-top: 6px; }
+.received + .received { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+td.mood, td.tasks { min-width: 210px; }
+
 /* A received task arrives under a veil of lace that slides away. */
 .task { overflow: hidden; }
 .task::after {
