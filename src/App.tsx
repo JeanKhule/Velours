@@ -244,7 +244,7 @@ function RoleChoice({ pseudo, onPick }: { pseudo: string; onPick: (r: Role) => v
     <Screen>
       <Logo size={56} />
       <p className="script">{new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir'} {pseudo}</p>
-      <h1>Qui tient la laisse ce soir ?</h1>
+      <h1>Qui tient la laisse aujourd'hui ?</h1>
       <span className="harness" aria-hidden />
       <div className="stack roles">
         {ROLES.map(({ role, line }) => (

@@ -173,7 +173,7 @@ try {
 
   await check('Profil : création (pseudo + PIN, sans e-mail)', async () => {
     await create(B, 'Velours', PIN_B)
-    await B.getByText("Qui tient la laisse ce soir ?").waitFor()
+    await B.getByText("Qui tient la laisse aujourd'hui ?").waitFor()
   })
 
   await check('Stockage : chiffré, aucun pseudo en clair dans IndexedDB', async () => {
