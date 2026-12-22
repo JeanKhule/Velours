@@ -234,9 +234,9 @@ function Unlock({ onDone }: { onDone: (s: Session) => void }) {
 }
 
 const ROLES: { role: Role; line: string }[] = [
-  { role: 'Dom', line: "Ce soir, c'est moi qui tiens la laisse. J'exige ton mood, tu exécutes mes ordres." },
+  { role: 'Dom', line: "La laisse est dans ma main. J'exige ton mood, tu exécutes mes ordres." },
   { role: 'Switch', line: 'Dominer ou plier ? Je ne choisis pas : je veux les deux.' },
-  { role: 'Sub', line: "Je suis à toi. Je t'avoue mon envie et j'obéis sans discuter." },
+  { role: 'Sub', line: "Attache-moi. Je t'avoue mon envie et j'obéis sans discuter." },
 ]
 
 function RoleChoice({ pseudo, onPick }: { pseudo: string; onPick: (r: Role) => void }) {
@@ -269,6 +269,8 @@ function Home({ session, role, onLock }: { session: Session; role: Role; onLock:
   const taps = useRef<number[]>([])
   const [link, setLink] = useState('')
   const [notice, setNotice] = useState('')
+  const [gone, setGone] = useState('') // a dismissed notice, kept a moment to fade out
+  const goneTimer = useRef<number>()
   const [unlinking, setUnlinking] = useState(false)
   const [alert, setAlert] = useState<Alert>()
   const today = dayOf()
@@ -441,10 +443,20 @@ function Home({ session, role, onLock }: { session: Session; role: Role; onLock:
         </div>
       )}
 
-      {notice && (
-        <button className="notice" onClick={() => setNotice('')}>
+      {notice ? (
+        <button
+          className="notice"
+          onClick={() => {
+            setGone(notice)
+            setNotice('')
+            clearTimeout(goneTimer.current)
+            goneTimer.current = window.setTimeout(() => setGone(''), 300)
+          }}
+        >
           {notice}
         </button>
+      ) : (
+        gone && <div className="notice-out" aria-hidden>{gone}</div>
       )}
 
       <section className="panel" key={tab} data-tab={tab}>

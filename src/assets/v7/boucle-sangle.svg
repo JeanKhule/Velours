@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice"><defs><filter id="soft" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><feGaussianBlur stdDeviation="3"/></filter><filter id="fib" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><feTurbulence type="fractalNoise" baseFrequency="1.2 .25" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .06  0 0 0 -2.2 1.6"/></filter><linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset=".18" stop-color="#c9c5bf"/><stop offset=".42" stop-color="#3c3a37"/><stop offset=".6" stop-color="#8d8983"/><stop offset=".78" stop-color="#1c1b19"/><stop offset="1" stop-color="#6d6964"/></linearGradient>
+<linearGradient id="st2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".55" stop-color="#fff" stop-opacity=".0"/><stop offset=".8" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient><filter id="glow" filterUnits="userSpaceOnUse" x="-300" y="-300" width="1300" height="1600"><feGaussianBlur stdDeviation="40"/></filter><radialGradient id="vg" cx=".42" cy=".38" r=".8"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+  <linearGradient id="lth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a433d"/><stop offset=".22" stop-color="#1d1a17"/><stop offset=".8" stop-color="#0d0c0b"/><stop offset="1" stop-color="#050404"/></linearGradient>
+  <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2826"/><stop offset=".35" stop-color="#fbfaf6"/><stop offset=".55" stop-color="#8f8b85"/><stop offset="1" stop-color="#151413"/></linearGradient>
+  <linearGradient id="prong" gradientUnits="userSpaceOnUse" x1="0" y1="118" x2="0" y2="130"><stop offset="0" stop-color="#f6f4f0"/><stop offset=".5" stop-color="#77736d"/><stop offset="1" stop-color="#1a1918"/></linearGradient>
+  <filter id="grain" filterUnits="userSpaceOnUse" x="-50" y="0" width="500" height="240"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feDiffuseLighting lighting-color="#f2e8dc" surfaceScale="1.6" diffuseConstant="1"><feDistantLight azimuth="235" elevation="38"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .9  .55 0 0 0 -.38"/></filter></defs><rect width="400" height="240" fill="#0b0a09"/>
+  <g filter="url(#soft)"><rect x="-20" y="88" width="440" height="84" fill="#000" opacity=".8" transform="translate(4 10)"/></g>
+  <rect x="-20" y="84" width="440" height="80" fill="url(#lth)"/>
+  <rect x="-20" y="84" width="440" height="80" filter="url(#grain)" opacity=".9"/>
+  <rect x="-20" y="84" width="440" height="3" fill="#fff6ea" opacity=".55"/>
+  <rect x="-20" y="161" width="440" height="3" fill="#000" opacity=".7"/>
+  <path d="M-20 94H420M-20 154H420" stroke="#d9cfc2" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="7 5"/>
+  <ellipse cx="300" cy="124" rx="7" ry="6" fill="#000"/><path d="M293 124a7 6 0 0 1 14 0" fill="none" stroke="#fff4e4" stroke-opacity=".35" stroke-width="1.2" transform="translate(0 2)"/><ellipse cx="344" cy="124" rx="7" ry="6" fill="#000"/><path d="M337 124a7 6 0 0 1 14 0" fill="none" stroke="#fff4e4" stroke-opacity=".35" stroke-width="1.2" transform="translate(0 2)"/><ellipse cx="388" cy="124" rx="7" ry="6" fill="#000"/><path d="M381 124a7 6 0 0 1 14 0" fill="none" stroke="#fff4e4" stroke-opacity=".35" stroke-width="1.2" transform="translate(0 2)"/>
+  <!-- the buckle frame -->
+  <rect x="158" y="62" width="96" height="124" rx="22" fill="none" stroke="#000" stroke-opacity=".75" stroke-width="20" filter="url(#soft)" transform="translate(5 8)"/>
+  <rect x="158" y="62" width="96" height="124" rx="22" fill="none" stroke="url(#st)" stroke-width="15"/>
+  <rect x="158" y="62" width="96" height="124" rx="22" fill="none" stroke="url(#st2)" stroke-width="3" transform="translate(-2 -2)"/>
+  <!-- keeper of the end passing under the frame on the right -->
+  <rect x="180" y="84" width="74" height="80" fill="url(#lth)" opacity=".98"/>
+  <rect x="180" y="84" width="74" height="80" filter="url(#grain)" opacity=".9"/>
+  <path d="M180 94H254M180 154H254" stroke="#d9cfc2" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="7 5"/>
+  <!-- the prong, from the bar to the hole -->
+  <path d="M180 124H256" stroke="#000" stroke-opacity=".7" stroke-width="12" stroke-linecap="round" filter="url(#soft)" transform="translate(3 6)"/>
+  <path d="M166 124H254" stroke="url(#prong)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M170 121.5H250" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="151" y="62" width="15" height="124" rx="7" fill="url(#bar)"/>
+  <rect width="400" height="240" fill="url(#vg)"/></svg>

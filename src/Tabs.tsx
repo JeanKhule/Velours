@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react'
 import type { Ctx } from './App'
 import { Logo } from './App'
 import { QUESTIONS } from './questions'
@@ -344,6 +344,9 @@ function ChooseTask({ l, them, act }: { l: Loop; them: string; act: Ctx['act'] }
 
 const statusWord = (l: Loop) => (l.status === 'fait' ? 'faite' : l.status === 'safeword' ? 'safeword' : l.status === 'nonrealisee' ? 'non réalisée' : 'en cours')
 
+// Orders already unveiled since the app opened: the blindfold slides off once per new order, not on every visit.
+const unveiled = new Set<string>()
+
 function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
   const { state, role, act } = ctx
   const giver = l.req.by === state.me.id
@@ -351,6 +354,15 @@ function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
   const [envie, setEnvie] = useState(2)
   const [temps, setTemps] = useState(2)
   const [doing, setDoing] = useState(false)
+  const [veiled, setVeiled] = useState<string>()
+  // Before paint, so a new order never flashes uncovered.
+  useLayoutEffect(() => {
+    // Only a live order the receiver now holds: not the list to choose from, not a finished one.
+    if (l.task && !giver && l.status === 'encours' && picked(l) !== undefined && !unveiled.has(l.req.id)) {
+      unveiled.add(l.req.id)
+      setVeiled(l.req.id)
+    }
+  }, [l.task, l.choice, l.status, giver, l.req.id])
   const [fb, setFb] = useState({ plu: 3, pendant: 3, apres: 3, comment: '' })
 
   if (l.status === 'mood')
@@ -403,9 +415,9 @@ function LoopCard({ loop: l, ctx }: { loop: Loop; ctx: Ctx }) {
 
   const several = !!l.task && taskOpts(l.task).length > 1
   const taskCard = l.task && (
-    <div className="card task">
+    <div className={veiled === l.req.id ? 'card task veiled' : 'card task'}>
       <p className="kicker">
-        {giver ? (several ? `Tâches proposées à ${them}` : `Tâche donnée à ${them}`) : `Ta tâche, de la part de ${them}`}
+        {giver ? (several ? `Tâches proposées à ${them}` : `Tâche donnée à ${them}`) : `Ton ordre, signé ${them}`}
       </p>
       <TaskView l={l} only={!giver} />
     </div>
@@ -650,7 +662,7 @@ export function History({ ctx }: { ctx: Ctx }) {
         )
       })}
 
-      {!given.length && !received.length && !days.length && <div className="card arch"><p>Rien encore. Tout reste à écrire… et à vivre.</p></div>}
+      {!given.length && !received.length && !days.length && <div className="card arch"><p>Rien encore. Pas un nœud, pas une marque. Ça viendra.</p></div>}
     </div>
   )
 }

@@ -82,7 +82,7 @@ async function open(p, pin, role) {
 // The partner pop-up, if any: its title is kept in p.alert, then it is dismissed (last button) unless `keep`.
 async function popup(p, keep = false) {
   const s = p.locator('.sheet.alert')
-  p.alert = (await s.count()) ? await s.locator('h2').innerText() : ''
+  p.alert = (await s.count()) ? await s.locator('h2').textContent() : ''
   if (p.alert && !keep) await s.getByRole('button').last().click()
   return p.alert
 }
@@ -205,7 +205,7 @@ try {
     await btn(B, 'Ouvrir').click()
     await B.locator('.home').waitFor()
     assert.strictEqual(await B.locator('.roles').count(), 0)
-    assert.strictEqual(await B.locator('.top .pill').innerText(), 'Sub')
+    assert.strictEqual(await B.locator('.top .pill').textContent(), 'Sub')
   })
 
   const hide = (p) =>
@@ -261,7 +261,7 @@ try {
   await check('Appairage : scan du QR de l’autre à la caméra', async () => {
     await create(A, 'Maitre', PIN_A)
     await A.locator('.roles').waitFor()
-    assert.match(await A.locator('.roles').textContent(), /tiens la laisse[\s\S]*je veux les deux[\s\S]*j'obéis sans discuter/)
+    assert.match(await A.locator('.roles').textContent(), /La laisse est dans ma main[\s\S]*je veux les deux[\s\S]*j'obéis sans discuter/)
     await btn(A, /^Dom/).click()
     await btn(A, 'Appairer').click()
     codeA = await A.locator('textarea[readonly]').inputValue()
@@ -447,8 +447,8 @@ try {
   await check('Contrat : phrase selon les rôles du jour + signatures datées', async () => {
     await tab(A, 'Contrat')
     await tab(B, 'Contrat')
-    assert.match(await A.locator('.conclusion').innerText(), /Moi, Maitre, prends possession de Velours\./)
-    assert.match(await B.locator('.conclusion').innerText(), /Moi, Velours, appartiens à Maitre\./)
+    assert.match(await A.locator('.conclusion').textContent(), /Moi, Maitre, prends possession de Velours\./)
+    assert.match(await B.locator('.conclusion').textContent(), /Moi, Velours, appartiens à Maitre\./)
     for (const p of [A, B]) {
       await p.locator('svg.pad').scrollIntoViewIfNeeded()
       const box = await p.locator('svg.pad').boundingBox()
@@ -595,12 +595,12 @@ try {
     await btn(B, 'Choisir la tâche 2').click()
     await btn(B, 'Valider mon choix').click()
     const choice = await grab(B)
-    assert.match(await panel(B), /Ta tâche, de la part de Maitre[\s\S]*bandeau en satin/)
+    assert.match(await panel(B), /Ton ordre, signé Maitre[\s\S]*bandeau en satin/)
     assert.doesNotMatch(await panel(B), /Mets cette chanson/, 'le receveur ne voit plus que sa tâche')
     await deliver(A, choice, true)
     assert.strictEqual(A.alert, 'Velours a choisi sa tâche', 'pop-up : choix reçu')
     await follow(A, 'Voir son choix', 'Tâche du jour')
-    assert.match(await A.locator('.opts li.picked').innerText(), /bandeau en satin[\s\S]*amazon\.fr ↗[\s\S]*Choisie/)
+    assert.match(await A.locator('.opts li.picked').textContent(), /bandeau en satin[\s\S]*amazon\.fr ↗[\s\S]*Choisie/)
     assert.strictEqual(await A.locator('.opts li.dropped').count(), 2)
     assert.match(await panel(A), /Velours a fait son choix/)
     await btn(B, 'Fait').waitFor()
@@ -677,9 +677,9 @@ try {
     await tab(A, 'Historique')
     await tab(B, 'Historique')
     const rowA = (d) => A.locator('tbody tr', { hasText: d })
-    assert.match(await rowA('19/10/2026').locator('li.picked').innerText(), /Masse-moi les pieds[\s\S]*Choisie/)
+    assert.match(await rowA('19/10/2026').locator('li.picked').textContent(), /Masse-moi les pieds[\s\S]*Choisie/)
     assert.match(await rowA('19/10/2026').locator('li.dropped').innerText(), /Choisis ma tenue/)
-    assert.match(await rowA('18/10/2026').locator('li.picked').innerText(), /bandeau en satin[\s\S]*Choisie/)
+    assert.match(await rowA('18/10/2026').locator('li.picked').textContent(), /bandeau en satin[\s\S]*Choisie/)
     assert.strictEqual(await rowA('18/10/2026').locator('li').count(), 3)
     assert.match(await rowA('18/10/2026').innerText(), /Safeword/)
     for (const [d, n, chosen] of [['19/10/2026', 2, /Masse-moi les pieds/], ['18/10/2026', 3, /bandeau en satin/]]) {
@@ -692,7 +692,7 @@ try {
 
   await check('Jour 4 : contrat « Switch face à Switch »', async () => {
     await tab(B, 'Contrat')
-    assert.match(await B.locator('.conclusion').innerText(), /déclare vouloir me pervertir avec Maitre/)
+    assert.match(await B.locator('.conclusion').textContent(), /déclare vouloir me pervertir avec Maitre/)
   })
 
   // ----- Day 5 -----
@@ -716,7 +716,7 @@ try {
 
   await check('Jour 5 : contrat « deux Dom »', async () => {
     await tab(A, 'Contrat')
-    assert.match(await A.locator('.conclusion').innerText(), /défie Velours de me faire plier/)
+    assert.match(await A.locator('.conclusion').textContent(), /défie Velours de me faire plier/)
   })
 
   await check('Test secret : 7 touches sur le logo réinitialisent la journée des deux côtés', async () => {
@@ -732,7 +732,7 @@ try {
     await btn(B, 'Demander ton mood').waitFor()
     assert.doesNotMatch(await panel(A), /sans tâche/)
     await open(A, PIN_A, 'Dom')
-    assert.strictEqual(await A.locator('.top .pill').innerText(), 'Dom')
+    assert.strictEqual(await A.locator('.top .pill').textContent(), 'Dom')
   })
 
   await check('Sécurité : lien modifié refusé', async () => {

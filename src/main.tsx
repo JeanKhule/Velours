@@ -1,15 +1,12 @@
 import { createRoot } from 'react-dom/client'
-import '@fontsource/bodoni-moda/400-italic.css'
-import '@fontsource/bodoni-moda/500-italic.css'
-import '@fontsource/bodoni-moda/latin-800-italic.css'
-import '@fontsource/jost/400.css'
-import '@fontsource/jost/500.css'
-import '@fontsource/jost/600.css'
-import '@fontsource/pinyon-script/400.css'
+import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/archivo/wdth-italic.css'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/ibm-plex-mono/latin-500.css'
 import './theme.css'
 import App, { bridgeOnly } from './App'
 
-// Warm touch: the blush glow starts exactly where the finger lands.
+// Warm touch: the bloom of light starts exactly where the finger lands.
 addEventListener('pointerdown', (e) => {
   const el = (e.target as Element).closest?.('button')
   if (!el) return
